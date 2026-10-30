@@ -8,19 +8,21 @@
    层级:--fw 正文 400,--fw-strong 标题/重点 500;--ink 主文字,--ink-2 次要信息(40%)。
    字体走系统栈:零下载、首帧即最终字形(英文 SF / 中文苹方,Windows 回落微软雅黑)。 */
 :root {
+    --split-gap: 16px;   /* 网格的槽:页面双栏、卡片「文字 | 图片」、8 / 4 列网格、封面图之间共用一个值
+                            (2026-10-31 用户:用封面图之间的 16 作为网格的槽;之前 64,单列 32) */
     --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC",
         "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
     --fs: 16px;
     --lh: 28px;
     /* 大一档:作品标题。20 → 18 → 20(2026-10-23 用户);日期、简介、公众号 / 邮箱用正文字号 16 */
-    --fs-h2: 24px;   /* 作品标题 20 → 24(2026-10-23 用户:再大点) */
-    --lh-h2: 32px;
+    --fs-h2: 24px;   /* 24 → 20 → 24(2026-10-31 用户:与介绍第一段导语同号同字重,全页只有 24 / 16 两档) */   /* 作品标题 20 → 24(2026-10-23 用户:再大点) */
+    --lh-h2: 36px;
     /* 小一档:辅助信息(介绍段末行的城市 + 时间),2026-10-23 用户定 14px */
     --fs-sm: 16px;   /* 小一档:14 → 16(2026-10-24)→ 试过 14 又改回 16(2026-10-25 用户:14 太小) */
     --lh-sm: 28px;
     /* 阅读正文:个人介绍 + 作品简介,16 → 18(2026-10-24 用户:都用 18);日期等仍用 --fs 16 */
-    --fs-body: 18px;
-    --lh-body: 32px;
+    --fs-body: 18px;   /* 18 → 16 → 18(2026-10-31 用户) */
+    --lh-body: 30px;   /* 32 → 28 → 26 → 30(2026-10-31:字号回到 18,行高约 1.65 倍,与之前 16 / 26 同比例) */
     --fw: 400;
     --fw-strong: 500;
 
@@ -29,6 +31,7 @@
     --ink-2: #8E8E93;   /* 灰色文字(2026-10-23 用户定色值) */
     --line: rgba(0, 0, 0, 0.1);   /* 细分割线(2026-10-24 用户:试过 benji 的 #F2F2F2,太淡,改回) */
     --btn-line: rgba(0, 0, 0, 0.1);   /* 胶囊 / 主题键边框:保留原来的深度(2026-10-24 用户:#F2F2F2 太淡) */
+    --accent: #FF611A;   /* 强调色:作品日期(2026-10-31 用户:参考 Drams 的橙色标签) */
     --rule: #F2F2F2;   /* 作品日期上方的细线:同 benji.org 列表分割线(2026-10-25 用户:再浅一点,和他网站里一样) */
     --fill: #F2F2F7;
     --gray-400: #aeaeb2;
@@ -66,6 +69,7 @@ body.theme-dark {
     --ink-2: #8E8E93;
     --line: rgba(255, 255, 255, 0.1);
     --btn-line: rgba(255, 255, 255, 0.1);
+    --accent: #FF7A3D;   /* 深色底上提亮一点 */
     --rule: rgba(255, 255, 255, 0.07);
     --fill: #2c2c2e;
     --mark: #48484A;
@@ -80,9 +84,9 @@ body.theme-dark {
     --logo-hatch-hover: #aeaeb2;
     --gray-500: #8e8e93;
 }
-/* 左右内边距:手机(≤ 480)16,其余固定 32(2026-10-25 用户:内边距不要随窗口变化;试过 375 → 760 平滑过渡)。
-   原来在 600 / 601 切换,电脑上拖窄窗口会经过那里、文字跳一下;电脑浏览器窗口一般拖不到 500 以下,改在 480 切 */
-@media (max-width: 480px) {
+/* 断点统一用 Tailwind(2026-10-31 用户):sm 640 / md 768 / lg 1024 / xl 1280。
+   左右内边距:< 640 是 16,其余固定 32(之前 ≤ 480 / ≤ 600 切过) */
+@media (max-width: 639px) {
     :root { --gutter: 16px; }
 }
 
@@ -181,6 +185,9 @@ p, h2 { text-wrap: pretty; }   /* 段落 + 作品标题:避免最后一行只剩
 .blocks-entrance .bk {
     animation: block-in var(--bk-dur, 500ms) var(--bk-ease, ease) var(--bd, 0ms) both !important;
 }
+/* 作品在被安排入场(加 .in)之前先藏着:否则页面刚显示的头几帧作品已经可见,入场脚本接手后才被设成透明再浮现,
+   看起来是「先出现又消失」(2026-10-31 用户报 bug)。.in 之后由 .bk 的动画接管 */
+.blocks-entrance .work:not(.in) { opacity: 0; }
 @keyframes block-in {
     from { opacity: 0; transform: translateY(var(--bk-rise, 8px)); filter: blur(var(--bk-blur, 0px)); }
     to   { opacity: 1; transform: none; filter: none; }
@@ -261,6 +268,9 @@ p, h2 { text-wrap: pretty; }   /* 段落 + 作品标题:避免最后一行只剩
 .head-links .gzh:focus-within .gzh-pop,
 .head-links .gzh.open .gzh-pop { transform: none; }
 .theme-toggle { flex: none; }
+/* 首页主题键只在本地测试版出现(2026-10-31 用户):线上整站跟随系统深浅色,不给按钮。
+   本地开发时 main.tsx 给 <html> 加 .dev-tools 才显示;调参键(RevealTuner)本来就只在开发环境渲染 */
+html:not(.dev-tools) .head-right .theme-toggle { display: none; }
 /* 公众号 / 邮箱做成灰色细边胶囊(宽屏左下角、窄屏顶部都用;2026-10-23 用户),和主题键同高 36、同样的白底 + 浅灰边、同样的 hover(2026-10-23 用户) */
 .head-links .head-link {
     display: inline-flex;
@@ -399,7 +409,7 @@ button.text-link { padding: 0; border: 0; background: none; font: inherit; curso
 /* 点了收起:盖过悬停 / 聚焦,鼠标移开后由 HomePage 复位(2026-10-25 用户:支持再次点击收起) */
 .gzh.shut .gzh-pop,
 .head-links .gzh.shut .gzh-pop { opacity: 0; visibility: hidden; }
-@media (max-width: 600px) {
+@media (max-width: 639px) {
     /* 手机上「公众号」离左缘只有四个字,居中弹层会顶出屏幕:改为左对齐到词首 */
     .gzh-pop { left: 0; transform: translateY(-4px); }
     .gzh:focus-within .gzh-pop,
@@ -479,27 +489,22 @@ body.theme-vt *::after {
     text-wrap: pretty;
 }
 .hero-intro b { font-weight: var(--fw-strong); color: var(--ink); }
+/* 第一段(我是谁 + 现在在做什么)放大成导语 24 / 36,正文的 1.5 倍,不加粗(2026-10-31 用户:更体现当下)。
+   层级:导语 24 > 作品标题 20 > 正文 16。头像、手绘笔画按 em 跟着放大 */
+.hero-intro > p:first-child { font-size: 24px; line-height: 36px; }
 /* 电脑上文字段收窄到栏宽 80%(2026-10-23 用户:整栏读起来太宽);Feed 简介同宽(2026-10-23 用户),
    字标行与 Feed 标题、封面仍占满整栏 */
 /* 单栏一律用普通断行(配合 HomePage 单栏不按词组拆):pretty 会为了避免末行太短而调整前面几行的断点,
    拖动窗口时行尾的字会来回跳;在 640 处换断行方式也会跳一下(2026-10-25 用户:窗口缩小过程中字一会出现一会消失)。
    断行方式只在单栏 / 双栏切换时变,那时整页布局本来就变了 */
-@media (max-width: 1151px) {
+@media (max-width: 1023px) {   /* < lg:单列 */
     .hero-intro p,
     .work-summary { text-wrap: wrap; }
 }
 /* 行宽上限 32em(约 576px,每行约 32 字)。单栏时只有窗口窄到放不下这么宽才铺满整栏、右边与封面对齐
    (2026-10-25 用户:只有很窄的时候才撑满;试过单栏一律撑满,宽一点的窗口行太长) */
-@media (min-width: 601px) and (max-width: 1151px) {
-    .hero-intro,
-    .contact,
-    .work-summary { max-width: 32em; }
-}
-@media (min-width: 1152px) {
-    .hero-intro,
-    .contact,
-    .work-summary { max-width: min(80%, 32em); }   /* 且每行最多约 32 字:宽屏右栏很宽时不再跟着拉宽(2026-10-23 用户) */
-}
+/* 正文(个人介绍、作品简介)宽度:左右两栏时占半栏 4 列里的 3 列(见页面网格那段和 .work-summary);
+   单列(窗口 < 1024,含手机)一律铺满(2026-10-31 用户:缩到一定宽度就铺满;试过单列也占 3 列,窄窗口太窄) */
 /* 一句一段,段间距 24px */
 .hero-intro p + p { margin-top: 24px; }
 .hero-intro .hero-netease-logo {
@@ -672,33 +677,32 @@ body.theme-vt *::after {
 .works {
     display: flex;
     flex-direction: column;
-    gap: 80px;   /* 作品之间 56 → 80(2026-10-23 用户) */
+    /* 作品之间 = 每条线的上方留白 66(2026-10-31 用户:与「线 → 图片顶」一致 = 线下 12 + 日期行高 30 + 日期 → 标题 24;
+       之前 56 → 80 → 62;正文改回 18 / 30 后 62 → 66) */
+    gap: 66px;
+    /* 每条作品顶上一条分割线(.work-rule),线上方都是 66:介绍区 → 第一条 = 这里的 margin-top,作品之间 = gap */
     position: relative;
-    /* 细线在时间行和第一个日期正中间,上下肉眼都是 72(时间行字形下方自带约 6px,所以 66;
-       线到日期见 .work:first-child::before 的 margin-bottom)。2026-10-25 用户:贴着日期、偏上都试过,放回中间 */
     margin-top: 66px;
     padding-top: 0;
     padding-bottom: 96px;
 }
-/* 只在第一个作品日期上方一条细线,和日期是一组:既是介绍段与作品区的分界,也是作品列表的开头
-   (2026-10-25 用户:原来那条分割线挪到这里;试过每个作品都有一条,太重复)。
-   通栏同作品宽;线到日期 12(肉眼约 20,比作品之间 80 近得多)。入场:跟这条作品一起从下往上浮现,
-   时机 = 这条作品第一个字开始的时刻(HomePage staggerWork 下发 --line-d) */
-.work:first-child::before {
-    content: '';
-    display: block;
+/* 作品区的上浮入场用 animation 不用 transition(2026-10-25):播完 transition 就从页面的动画列表里消失,
+   调参面板的进度条没法往回拖;animation 填充到结尾、一直在,能任意拖到某一帧 */
+/* 每条作品顶上一条通栏细线,和这条作品是一组(2026-10-31 用户;同 Drams 每节顶上那条)。
+   线上方 66(介绍区 → 第一条、作品 → 作品都是;2026-10-31 用户:与线 → 图片顶一致,随日期行高变)、线 → 日期 12:线是这一组的上边框,不是两组正中间的分隔。
+   量过 Drams:上方 95–120、下方约 15;按这里正文 16 换算取 80。
+   入场跟日期一起浮现:逐字模式 .work.in + --line-d,逐段模式 HomePage 给它 .bk */
+.work-rule {
     height: 1px;
-    margin-bottom: 63px;   /* 线到日期肉眼 72(日期 18 / 32 字形上方自带约 9px) */
+    margin-bottom: 12px;
     background: var(--rule);
     opacity: 0;
 }
-.work.in::before { opacity: 1; animation: rise-in 0.7s var(--ease-soft) var(--line-d, 0ms) both; }
-.work.instant::before { animation: none; }
+.work.in .work-rule { opacity: 1; animation: rise-in 0.7s var(--ease-soft) var(--line-d, 0ms) both; }
+.work.in.instant .work-rule { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-    .work::before { opacity: 1; animation: none; }
+    .work-rule { opacity: 1; animation: none; }
 }
-/* 作品区的上浮入场用 animation 不用 transition(2026-10-25):播完 transition 就从页面的动画列表里消失,
-   调参面板的进度条没法往回拖;animation 填充到结尾、一直在,能任意拖到某一帧 */
 @keyframes rise-in {
     from { opacity: 0; transform: translateY(24px); }
     to   { opacity: 1; transform: none; }
@@ -744,7 +748,7 @@ body.theme-vt *::after {
     position: relative;
     aspect-ratio: 16 / 9;
     overflow: hidden;
-    border-radius: 12px;   /* 8 → 12(2026-10-23 用户) */
+    border-radius: 0;   /* 直角(2026-10-30 用户;之前 8 → 12) */
     background: var(--fill);
 }
 .gallery .gl-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -786,18 +790,18 @@ body.theme-vt *::after {
     gap: 24px;   /* 日期 → 标题 24:试过 12 太密、没有空间感,改回 24(2026-10-25 用户)。日期 / 标题 / 简介三段等距,同介绍段段间距 */
 }
 .work-year {
-    color: var(--ink-2);   /* 日期灰色(2026-10-25 用户:试过正文色又改回灰) */
+    color: var(--ink-2);   /* 灰色(2026-10-31 用户:试过 Drams 的橙色强调色,改回灰;更早试过正文色也改回灰) */   /* 日期灰色(2026-10-25 用户:试过正文色又改回灰) */
     font-size: var(--fs-body);   /* 日期用正文字号 18 / 32(2026-10-25 用户;14、16、18 来回试过) */
     line-height: var(--lh-body);
     font-variant-numeric: tabular-nums;
 }
 .work-title { font-size: var(--fs-h2); line-height: var(--lh-h2); }
-.work-title { font-weight: 600; }   /* 标题加粗一档 500 → 600(2026-10-24 用户:层级太弱) */
-.work-summary { margin-top: 24px; font-size: var(--fs-body); line-height: var(--lh-body); }   /* 标题到简介 24,与日期 → 标题等距(2026-10-25 用户:12 太密,改回 24);简介 18 / 32,与个人介绍同号 */   /* 左缘与日期对齐(2026-10-23 用户:不缩进到标题) */
+.work-title { font-weight: var(--fw); }   /* 600 → 常规(2026-10-31 用户:与导语一致);之前 500 → 600 */   /* 标题加粗一档 500 → 600(2026-10-24 用户:层级太弱)。2026-10-31 试过放大到 43px,用户要求改回 */
+.work-summary { margin-top: 4px;   /* 24 → 12 → 4(2026-10-31 用户:标题下方间距)。试过照 Drams 改 16、日期 → 标题 8,用户:更差,改回 */ font-size: var(--fs-body); line-height: var(--lh-body); }   /* 标题到简介 24,与日期 → 标题等距(2026-10-25 用户:12 太密,改回 24);简介 18 / 32,与个人介绍同号 */   /* 左缘与日期对齐(2026-10-23 用户:不缩进到标题) */
 .work-cover {
     margin-top: 36px;   /* 简介到封面 36(2026-10-24 用户;之前 16 → 24 → 32 → 40 → 48 来回试过) */
     aspect-ratio: 16 / 9;
-    border-radius: 12px;   /* 封面圆角统一 12(2026-10-23 用户) */
+    border-radius: 0;   /* 封面容器一律直角(2026-10-30 用户;之前统一 12) */
     overflow: hidden;
     background: var(--fill);
 }
@@ -828,7 +832,7 @@ body.theme-vt *::after {
     min-width: 0;
     aspect-ratio: 16 / 9;
     overflow: hidden;
-    border-radius: 12px;   /* 容器圆角:直角 → 8 → 12px(2026-10-23 用户) */
+    border-radius: 0;   /* 直角(2026-10-30 用户;之前 直角 → 8 → 12) */
     background: var(--fill);
     font-size: calc(100cqw / 56);
 }
@@ -837,8 +841,52 @@ body.theme-vt *::after {
    作品区 < 375 × 2 + 16 = 766(2026-10-23 用户;之前试过 760、480)。
    手机、缩小的电脑窗口、宽屏两栏里偏窄的右栏都按这一条走。
    两图式内部 em 改按容器宽 27.6 份算,排版与并排时的单个容器一致,只是等比放大 */
-.work { container-type: inline-size; }
-@container (max-width: 765px) {
+.work { container: work / inline-size; }   /* 命名 work:封面并排规则按整条作品宽度判断,不被封面自己的容器截胡 */
+/* ── 卡片内部左右均分(2026-10-30 用户):左 = 日期 / 标题 / 简介,右 = 图片组,栏距同页面双栏 --split-gap。
+   作品区通栏,窗口 ≥ lg 1024 才并排(和页面两栏同一个断点);手机仍上下排(2026-10-31 试过照 Drams 小屏也左右排,
+   半栏只有 164 宽,用户:不像自己的,改回)。
+   图片组只有半宽:两图式上下排,四图式按宽度自动两列 / 单列 ── */
+.works { container: works / inline-size; }
+@container works (min-width: 960px) {   /* 窗口 ≥ lg 1024(作品区 = 窗口 − 64)才左右排,和页面两栏同一个断点 */
+    /* 日期单独一行,下面「标题 + 简介 | 图片组」左右二等分,图片顶与标题顶齐(2026-10-31 用户:照 Drams,
+       橙色标签另起一行)。之前试过宽屏四等分「日期 | 标题 + 简介 | 图片」,文字栏只有 1/4 宽、太挤,已去掉 */
+    .work {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: auto auto auto auto 1fr;   /* 分割线 / 日期 / 标题 / 简介 / 余下 */
+        column-gap: var(--split-gap);
+        align-items: start;
+    }
+    .work-rule { grid-column: 1 / -1; grid-row: 1; }
+    /* 日期和标题仍包在 .work-head 里(刻度定位、闪一下都按它算),用 subgrid 让两个各占一行 */
+    .work-head {
+        grid-column: 1 / -1;
+        grid-row: 2 / 4;
+        display: grid;
+        grid-template-columns: subgrid;
+        grid-template-rows: subgrid;
+        gap: normal;   /* 用外层网格的栏距 / 行距;否则沿用 .work-head 自己的 24 */
+    }
+    .work-year { grid-column: 1 / -1; grid-row: 1; margin-bottom: 24px; }   /* 日期 → 标题 24 放在日期下方,图片才和标题顶齐 */
+    .work-title { grid-column: 1; grid-row: 2; }
+    /* 作品简介按网格:左半栏 4 列里占 3 列,各宽度都一样(2026-10-31 用户:小屏也要用网格规则)。
+       3 列 = 75% − 栏距 / 4,右缘落在半栏第 3 条列线上。单列(卡片上下排)时没有左右网格,仍最多 32em / 铺满 */
+    .work-summary { grid-column: 1; grid-row: 4; max-width: calc(75% - var(--split-gap) / 4); }
+    .work > .work-cover { grid-column: 2; grid-row: 3 / -1; margin-top: 0; }
+    /* 图片组只有半宽:默认单列(两图式上下叠、多图式一列),够宽再两列,见下面 @container work */
+    .work-cover.showcase { flex-direction: column; }
+    .sc-pane { width: 100%; flex: none; font-size: calc(100cqw / 27.6); }
+    .work-cover.gallery { grid-template-columns: 1fr; }
+}
+/* 封面并排规则(2026-10-31 用户:两图式和多图式统一):图片组 ≥ 656(每张 ≥ 320)才两列,最多两列。
+   断点改为 Tailwind xl 1280(图片组约 600、每张约 290)。
+   试过每张 ≥ 240(窗口 1120 起),用户:窗口 1180 左右每张 250 太小,单列就好 */
+@container work (min-width: 1216px) {   /* 窗口 ≥ xl 1280(作品宽 = 窗口 − 64) */
+    .work-cover.showcase { flex-direction: row; }
+    .sc-pane { width: auto; flex: 1; font-size: calc(100cqw / 56); }
+    .work-cover.gallery { grid-template-columns: 1fr 1fr; }
+}
+@container work (max-width: 703px) {   /* 窗口 < md 768(作品宽 = 窗口 − 64);按整条作品宽度判断(命名 work);不命名时两图式的每块会量到封面自己的宽度、误判 */
     .work-cover.showcase { flex-direction: column; }
     .sc-pane { width: 100%; flex: none; font-size: calc(100cqw / 27.6); }
     .work-cover.gallery { grid-template-columns: 1fr; }
@@ -959,8 +1007,8 @@ body.theme-dark .mesh-bg { filter: brightness(0.55) saturate(0.9); }
 .hero-loc {
     margin-top: 24px;
     color: var(--ink-2);
-    font-size: var(--fs-sm);   /* 小号 --fs-sm(现为 16) */
-    line-height: var(--lh-sm);
+    font-size: var(--fs-body);   /* 与正文统一 16 / 26(2026-10-31 用户;原 --fs-sm 16 / 28) */
+    line-height: var(--lh-body);
 }
 .loc-time {
     display: inline-block;
@@ -1044,7 +1092,7 @@ body.theme-dark .mesh-bg { filter: brightness(0.55) saturate(0.9); }
    公众号 / 邮箱 + 主题开关放到页面最顶上一排(2026-10-23 用户):左边两个链接横排,右边开关,
    开关右缘与内容栏(分割线)右端对齐;下面依次是字标 → 介绍区 → 作品。双栏时这一组钉在左下角。
    header 与 #app 用 display:contents 拆开,在 .page 的纵向 flex 里用 order 排序 */
-@media (max-width: 1151px) {
+@media all {   /* 原来只管 < 1152;2026-10-31 起宽屏也用这套,再由下面的整页网格覆盖 */
     /* 单列也铺满窗口宽度(2026-10-23 用户:单列时右边空间利用起来),左右内边距仍是 32(手机 16);
        介绍段、作品简介自己有最大行宽,不会被拉太长 */
     .page { display: flex; flex-direction: column; max-width: none; }
@@ -1056,7 +1104,9 @@ body.theme-dark .mesh-bg { filter: brightness(0.55) saturate(0.9); }
     /* 入场:主题键在最顶上,最先出;公众号 / 邮箱跟在时间行后面(--pills-d,HomePage 下发) */
     /* 主题键悬浮在右上角、不占一行,字标才能和双栏一样离页面顶端 56(2026-10-25 用户:两种布局顶部间距一样) */
     .page { position: relative; }
-    .head-right .theme-toggle { position: absolute; top: 24px; right: var(--gutter); animation-delay: 0ms; }
+    /* 测试版工具(主题键 + 调参键)浮在最上层、钉在窗口右下角,竖排一组,不参与页面排版(2026-10-31 用户);
+       右、下间距 = 页面边距(电脑 32 / 手机 16)。线上不显示,见 .dev-tools */
+    .head-right .theme-toggle { position: fixed; right: var(--gutter); bottom: calc(var(--gutter) + 88px); z-index: 60; animation-delay: 0ms; }
     /* 二维码弹层向下弹、左对齐到「公众号」,不顶出页面左缘 */
     .head-links .gzh-pop { left: 0; right: auto; }
     /* 页面顶端到字标 56,同双栏(2026-10-25 用户)。最宽给右上角主题键(36)+ 间距 8 让位:320 宽的手机上不压住 */
@@ -1068,72 +1118,27 @@ body.theme-dark .mesh-bg { filter: brightness(0.55) saturate(0.9); }
     .works { order: 4; }   /* 时间行 → 细线仍是 .works 的 margin-top 66(肉眼 72) */
 }
 
-/* ── 宽屏两栏(2026-10-23 用户:电脑上单列浪费空间)──
-   左栏 = 固定面板,不随页面滚动(2026-10-23 用户):顶部字标 → 介绍段 + 联系方式 + 城市时间 → 左下角公众号 / 邮箱 / 主题键;
-   右栏 = 作品 Feed,吃满剩余宽度,只有它随页面滚动。
-   实现:顶栏 header 与 #app 用 display:contents 拆开;左栏三块各自 position:fixed 定在同一条左边线上,
-   网格第一列(320px)只占位;右栏顶部留出与介绍段齐平的空白。分割线只在单列时用,两栏时去掉 */
-@media (min-width: 1152px) {
+/* ── 整页一张左右均分的网格(2026-10-31 用户:参考 drams.framer.website/about)──
+   之前宽屏是「左栏钉住的介绍面板 + 右栏滚动 Feed」;现在不钉了,整页一起滚:
+   第一行 = 左 CTR 字标 / 右 介绍段;下面每条作品一行 = 左 文字 / 右 图片组,每行顶上一条通栏细线。
+   页面两栏和卡片两半是同一套网格:栏距都是 --split-gap,作品区通栏,卡片自己均分后正好对齐页面两栏。
+   断点 = Tailwind lg 1024(之前 878 = 两半各 375 + 栏距 + 边距推出来的,用户改用行业断点);更窄是单列从上到下。
+   主题键、调参键(只在测试版)浮在窗口右下角,不参与排版 */
+@media (min-width: 1024px) {
     .page {
-        --left-x: 32px;   /* 左栏左边线 = 页面左内边距 */
-        --intro-top: 201px;   /* 介绍段顶 = 字标顶 56 + 字标高 97 + 间距 48(肉眼约 57;单栏照这个对齐,2026-10-25 用户) */
-        max-width: none;   /* 不再封顶 1600 居中:左右内边距在任何宽度都固定 32(2026-10-23 用户) */
-        padding: 0 32px;   /* 左右内边距 56 → 32(2026-10-23 用户:可以更少) */
         display: grid;
-        /* 左栏固定 440px(2026-10-23 用户:280 → 320 → 340 → 400 → 440),右栏跟随窗口宽度变化(之前试过 1 : 2 比例);
-           栏距固定 120px。双栏从 1152px 起:右栏 = 窗口 − 64 − 560 ≥ 528,比任何手机竖屏(≤ 430)都宽;
-           再窄就整页改单栏
-           (2026-10-23 用户:右边永远要比左边大很多);更窄时改为单列 */
-        grid-template-columns: 440px minmax(0, 1fr);   /* 320 → 340 → 400 → 440(2026-10-23 用户) */
-        column-gap: 120px;   /* 栏距固定 120:右栏起点不再随窗口宽度变化(2026-10-23 用户;原 10vw,夹在 80–192) */
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: var(--split-gap);
         align-items: start;
     }
-    .site-head,
-    #app { display: contents; }
-    .site-logo-link { position: fixed; top: 56px; left: var(--left-x); width: 256px; z-index: 3; }
-    .intro-col {
-        position: fixed;
-        top: var(--intro-top);
-        left: var(--left-x);
-        width: 440px;
-        /* 窗口矮时介绍区自己滚,不压到左下角那一排按钮。预留 = 按钮离底 36 + 按钮高 36 + 至少留 48
-           (2026-10-24:原来留 104,窗口高 700 时就多出 1px 内部滚动) */
-        max-height: calc(100vh - var(--intro-top) - 120px);
-        overflow-y: auto;
-        scrollbar-width: none;
-        z-index: 2;
-    }
-    .intro-col::-webkit-scrollbar { display: none; }
-    /* 公众号 / 邮箱:左下角纵向排列(2026-10-23 用户);主题开关单独挪到右上角,见下 */
-    /* 左下角一排:公众号、邮箱、主题键三个等距排开,间距都是 4(2026-10-23 用户:横排、三个等距)。
-       整排钉在视口上,左对齐左栏左边线;按钮高 36,底 36 → 行中线离底 54,与原来链接行的中线一致 */
-    /* 试过挪到介绍区正下方,用户看过还是要左下角(2026-10-23) */
-    .head-right {
-        position: fixed;
-        left: var(--left-x);
-        bottom: 36px;
-        z-index: 3;
-        flex-direction: row;
-        align-items: center;
-        gap: 4px;   /* 20 → 8 → 4(2026-10-23 用户:改成胶囊后间距收紧) */
-    }
-    .head-links { flex-direction: row; align-items: center; gap: 4px; }
-    /* 左下角的二维码弹层向上弹、左对齐,不顶出窗口底部 */
-    .head-links .gzh-pop { top: auto; bottom: calc(100% + 8px); left: 0; right: auto; transform: translateY(4px); }
-    .head-links .gzh:hover .gzh-pop,
-    .head-links .gzh:focus-within .gzh-pop,
-    .head-links .gzh.open .gzh-pop { transform: none; }
-    /* 右栏第一条与左上角字标顶边视觉对齐(2026-10-23 用户;原来对齐介绍段 --intro-top 201):
-       字标线条顶在 y≈57;日期 16 / 28 的数字顶比行框顶低约 8.5px。算出来是 48,用户看过 52 → 定为 57(数字顶 ≈ 65.5) */
-    .works { grid-column: 2; margin-top: 0; padding-top: 57px; }   /* 日期 18 / 32 的字顶 ≈ 65,同之前用户看定的位置 */
-    .intro-col .home-hero { padding-top: 0; }   /* 介绍段首行与右栏第一条作品顶部齐平 */
-    /* 左栏是自己滚动的固定面板:联系方式那句在面板底部,二维码弹层往下弹会被面板裁掉、还撑出可滚动的空白,
-       改为往上弹(2026-10-25) */
-    .contact .gzh-pop { top: auto; bottom: calc(100% + 8px); transform: translateY(4px); }
-    /* 双栏时不要第一个作品日期上方那条细线(2026-10-25 用户:双列时完整,不需要) */
-    .work:first-child::before { display: none; }
-    .hero-intro,
-    .contact { max-width: none; }
+    .site-logo-link { grid-column: 1; grid-row: 1; }
+    .intro-col { grid-column: 2; grid-row: 1; }
+    .home-hero { padding-top: 56px; }   /* 介绍段与字标同一条顶线 */
+    .works { grid-column: 1 / -1; grid-row: 2; }
+    /* 8 列网格(2026-10-31 用户:文字宽度按网格来):页面 8 列、栏距 --split-gap,每半栏 4 列。
+       作品标题、图片占满 4 列;个人介绍(整块,含导语)、作品简介占 3 列(见 .work-summary)。
+       之前个人介绍限 32em、试过导语 4 列 + 正文 3 列,最后定为整块 3 列(2026-10-31 用户) */
+    .hero-intro { max-width: calc(75% - var(--split-gap) / 4); }
 }
 
 /* ── 入场扫光调参面板(RevealTuner,只在本地开发出现;2026-10-25 用户)── */
@@ -1154,9 +1159,25 @@ body.theme-dark .mesh-bg { filter: brightness(0.55) saturate(0.9); }
 .rt-toggle:hover { border-color: rgba(0, 0, 0, 0.2); }
 body.theme-dark .rt-toggle:hover { border-color: rgba(255, 255, 255, 0.2); }
 .rt-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
-/* 单栏:主题键悬浮在右上角,调节按钮挨在它左边 */
-@media (max-width: 1151px) {
-    .rt-toggle { position: absolute; top: 24px; right: calc(var(--gutter) + 44px); }
+/* 主题键悬浮在右上角,调节按钮在它下方(各宽度都竖排) */
+@media all {
+    /* 右上角两个按钮永远竖排(2026-10-31 用户):主题键在上,调节按钮在它下方 8 */
+    .rt-toggle { position: fixed; right: var(--gutter); bottom: var(--gutter); z-index: 60; }
+    /* 浮在内容上要看得清(2026-10-31 用户):实底 + 深一点的描边 + 轻阴影;原来透明底、10% 描边,压在图片上看不见 */
+    .head-right .theme-toggle,
+    .rt-toggle,
+    .ol-toggle {
+        background: var(--site-bg);
+        border-color: rgba(0, 0, 0, 0.16);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    body.theme-dark .head-right .theme-toggle,
+    body.theme-dark .rt-toggle,
+    body.theme-dark .ol-toggle {
+        background: #2c2c2e;
+        border-color: rgba(255, 255, 255, 0.18);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
 }
 /* 蒙层:半透明 + 把背后的页面模糊掉;中间卡片放调参台(2026-10-25 用户:不要全屏页) */
 .rt-modal {
@@ -1274,7 +1295,7 @@ body.theme-dark .rt-modal { background: rgba(0, 0, 0, 0.4); }
 .rt-btn:hover { border-color: rgba(0, 0, 0, 0.25); }
 .rt-btn[aria-pressed='true'],
 .rt-primary { background: var(--ink); border-color: var(--ink); color: var(--site-bg); }
-@media (max-width: 760px) {
+@media (max-width: 767px) {
     .rt-body { grid-template-columns: 1fr; grid-template-rows: 42vh auto; overflow: auto; }
     /* 窄屏整个弹窗一起滚,参数区不单独滚:不用蒙版,底栏上方用一段底色阴影渐隐 */
     .rt-controls { overflow: visible; -webkit-mask-image: none; mask-image: none; }
@@ -1645,15 +1666,16 @@ body.theme-dark .rt-modal { background: rgba(0, 0, 0, 0.4); }
     padding: 12px 14px 14px;
     animation: hero-fade-in 0.18s ease both;   /* 换内容时淡入,不硬切 */
 }
-.wr-card small { color: var(--ink-2); font-size: 12px; line-height: 16px; }
-.wr-card b { font-size: 15px; line-height: 22px; font-weight: 600; }
+/* 字号 12 / 14 / 12(2026-10-31 用户);行高照页面比例:正文 16 / 26(约 1.6)→ 12 / 20,标题 20 / 28(1.4)→ 14 / 20 */
+.wr-card small { color: var(--ink-2); font-size: 12px; line-height: 20px; }
+.wr-card b { font-size: 14px; line-height: 20px; font-weight: 600; }
 .wr-card span {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
     overflow: hidden;
     color: var(--ink-2);
-    font-size: 13px;
+    font-size: 12px;
     line-height: 20px;
 }
 body.theme-dark .wr-card { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 6px 20px rgba(0, 0, 0, 0.3); }
@@ -1661,3 +1683,105 @@ body.theme-dark .wr-card { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 6p
     .work-rail, .wr-card-inner { animation: none; }
     .wr-tick > i, .wr-pop, .wr-card { transition: none; }
 }
+
+/* ── 大纲模式(DevOutline,只在本地测试版;2026-10-31 用户)──
+   右下角三颗按钮竖排:主题键 / 大纲 / 调参。打开大纲:紫红色页面网格 + 每个元素描边,随窗口实时变 */
+.ol-toggle {
+    position: fixed;
+    right: var(--gutter);
+    bottom: calc(var(--gutter) + 44px);
+    z-index: 60;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    box-sizing: border-box;
+    border: 1px solid rgba(0, 0, 0, 0.16);
+    border-radius: 50%;
+    color: var(--ink);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.ol-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.ol-toggle[aria-pressed="true"],
+body.theme-dark .ol-toggle[aria-pressed="true"] { background: #D6248A; border-color: #D6248A; color: #fff; }
+/* 网格:单列(< 1024)4 列,宽屏 ≥ 1024 8 列(每半栏 4 列);槽都是 --split-gap(16) */
+.ol-grid {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--split-gap);
+    padding: 0 var(--gutter);
+    pointer-events: none;
+}
+.ol-grid i { background: rgba(214, 36, 138, 0.07); border-left: 1px solid rgba(214, 36, 138, 0.45); border-right: 1px solid rgba(214, 36, 138, 0.45); }
+.ol-grid i:nth-child(n + 5) { display: none; }
+@media (min-width: 1024px) {
+    .ol-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: var(--split-gap); }
+    .ol-grid i:nth-child(n + 5) { display: block; }
+    /* 左右两半的分界(第 4、5 列之间)加深一点 */
+    .ol-grid i:nth-child(4) { border-right-color: #D6248A; }
+    .ol-grid i:nth-child(5) { border-left-color: #D6248A; }
+}
+/* 每个元素描一圈紫红边(outline 不占位置,不改变布局) */
+.outline-mode .page *,
+.outline-mode .page { outline: 1px solid rgba(214, 36, 138, 0.55); outline-offset: -1px; }
+.outline-mode .page svg *,
+.outline-mode .hero-ch,
+.outline-mode .feed-ch,
+.outline-mode .hero-intro p *,
+.outline-mode .work-title *,
+.outline-mode .work-year * { outline: none; }   /* 逐字入场的小块不描,只看段落 / 块级元素 */
+/* 大纲模式的间距标注:尺寸线 + 数值胶囊,画在页面坐标上(随页面滚动),DevOutline 量好位置下发 */
+.ol-marks { position: absolute; top: 0; left: 0; width: 100%; height: 0; z-index: 56; pointer-events: none; }
+.ol-mark { position: absolute; box-sizing: border-box; }
+.ol-mark-v { width: 9px; margin-left: -4px; border-top: 1px solid #D6248A; border-bottom: 1px solid #D6248A; }
+.ol-mark-v::before { content: ''; position: absolute; left: 4px; top: 0; bottom: 0; border-left: 1px solid #D6248A; }
+.ol-mark-h { height: 9px; margin-top: -4px; border-left: 1px solid #D6248A; border-right: 1px solid #D6248A; }
+.ol-mark-h::before { content: ''; position: absolute; top: 4px; left: 0; right: 0; border-top: 1px solid #D6248A; }
+.ol-mark span {
+    position: absolute;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #D6248A;
+    color: #fff;
+    font: 500 11px/14px var(--font);
+    white-space: nowrap;
+}
+.ol-mark-v span { left: 9px; top: 50%; transform: translateY(-50%); }
+.ol-mark-h span { left: 50%; top: 10px; transform: translateX(-50%); }
+/* 很短的尺寸线(边距、槽):数字放到线的右边,不居中,免得被窗口边裁掉或压住别的标注 */
+.ol-mark-h.ol-mark-short span { left: calc(100% + 4px); top: -3px; transform: none; }
+/* 大纲按钮悬停提示:当前窗口宽度 + 各断点布局(DevOutline BREAKPOINTS),当前档高亮 */
+.ol-tip {
+    position: absolute;
+    right: calc(100% + 10px);
+    bottom: -8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: max-content;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #1c1c1e;
+    color: rgba(255, 255, 255, 0.6);
+    font: 400 12px/18px var(--font);
+    text-align: left;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(4px);
+    transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+    pointer-events: none;
+}
+.ol-toggle:hover .ol-tip,
+.ol-toggle:focus-visible .ol-tip { opacity: 1; visibility: visible; transform: none; }
+.ol-tip b { margin-bottom: 4px; color: #fff; font-weight: 500; }
+.ol-tip span { display: flex; gap: 8px; }
+.ol-tip i { width: 56px; flex: none; font-style: normal; }
+.ol-tip .is-on { color: #fff; }
+.ol-tip .is-on i { color: #F06BB6; }

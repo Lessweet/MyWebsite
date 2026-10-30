@@ -7,11 +7,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import NeteaseWordmark from './NeteaseWordmark';
 import { WORKS } from './works';
 import LocalTime from './LocalTime';
 import RevealTuner from './RevealTuner';
 import WorkRail from './WorkRail';
+import DevOutline from './DevOutline';
 import { applyEntrance, currentEntrance } from './entrance';
 
 /* 入场方式和参数(2026-10-25 用户:调参台里选用哪一种入场、各自调参数):线上固定默认,本地开发按调参面板存的 */
@@ -56,6 +56,7 @@ function feedChars(text: string) {
   ));
 }
 function staggerWork(el: HTMLElement, base: number) {
+  el.style.setProperty('--line-d', `${base}ms`);   /* 作品顶上的分割线和第一个字同时浮现 */
   let line = 0;
   let prevLeft = -Infinity;
   let last = base;
@@ -66,7 +67,6 @@ function staggerWork(el: HTMLElement, base: number) {
     last = base + i * INTRO_CHAR_STEP + line * INTRO_LINE_STEP;
     u.style.setProperty('--d', `${last}ms`);
   });
-  el.style.setProperty('--line-d', `${base}ms`);   /* 日期上方的细线和第一个字同时浮现 */
   el.style.setProperty('--cover-d', `${last + 120}ms`);
   return last + 120;   /* 封面开始浮现的时刻(相对 base 所在的时间零点) */
 }
@@ -212,9 +212,9 @@ export default function HomePage() {
 
   /* 单栏(≤ 1151)介绍段不按词组断行,逐字排(2026-10-25 用户:右边参差;拖动窗口时字来回跳)。
      原来只在 < 640 逐字,拖过 640 时断行方式一换,行尾的字就跳一下;现在只在单栏 / 双栏切换时变 */
-  const [phoneWrap, setPhoneWrap] = useState(() => window.matchMedia('(max-width: 1151px)').matches);
+  const [phoneWrap, setPhoneWrap] = useState(() => window.matchMedia('(max-width: 1023px)').matches);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 1151px)');
+    const mq = window.matchMedia('(max-width: 1023px)');
     const on = () => setPhoneWrap(mq.matches);
     mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
@@ -237,9 +237,9 @@ export default function HomePage() {
     ];
     /* 单栏(< 1152)时主题键在页面最上面,先出;介绍段晚 PILLS_LEAD 再起步(2026-10-24 用户:从上到下)。
        公众号 / 邮箱单栏时在介绍区下方(2026-10-25),和宽屏一样接在介绍区最后一行后面 */
-    const topFirst = window.matchMedia('(max-width: 1151px)').matches;
+    /* 2026-10-31 整页网格后,各宽度的主题键都悬浮在右上角、最先出 */
     const PILLS_LEAD = 200;
-    const offset = topFirst ? PILLS_LEAD : 0;
+    const offset = PILLS_LEAD;
     units.forEach((el, i) => {
       const { left } = el.getBoundingClientRect();
       if (left < prevLeft - 1) line++;
@@ -315,10 +315,12 @@ export default function HomePage() {
             /* 双栏(2026-10-25 用户:单栏很好,双栏右边 Feed 不像逐段、不连贯):右栏和左栏一起从上往下流 ——
                每条作品拆成 日期 → 标题 → 简介 → 每张封面 一小段一小段地来,段间隔同左栏;
                首屏在左栏开始后 sectionGap 起步,不再等左栏走完;之后滚动进来的接着排,不和上一批抢 */
-            if (window.matchMedia('(min-width: 1152px)').matches) {
+            if (window.matchMedia('(min-width: 1024px)').matches) {
               const cover = el.querySelector('.work-cover');
               const covers = cover?.matches('.gallery, .showcase') ? [...cover.querySelectorAll('.gl-item, .sc-pane')] : [cover];
+              /* 分割线排在日期前面,同一时刻出来(下面的 forEach 里线不占一段间隔) */
               const parts = [el.querySelector('.work-year'), el.querySelector('.work-title'), el.querySelector('.work-summary'), ...covers];
+              setBlock(el.querySelector('.work-rule'), Math.max(now + (now - t0 < 400 ? sectionGap : 0), blockCursor) - now);
               parts.forEach((part) => {
                 if (!part) return;
                 const at = Math.max(now + (now - t0 < 400 ? sectionGap : 0), blockCursor);
@@ -328,7 +330,8 @@ export default function HomePage() {
               return;
             }
             const k = blockBatch++;
-            setBlock(el, (now - t0 < 400 ? blocksWorksAt() : 0) + k * 2 * step);
+            const at = (now - t0 < 400 ? blocksWorksAt() : 0) + k * 2 * step;
+            setBlock(el, at);   /* 单列时线在作品里面,跟整条一起 */
             return;
           }
           /* 斜向渐清入场时,打开页面就在视口里的作品直接显示,交给扫光;之后滚动进来的照常依次浮现 */
@@ -419,65 +422,19 @@ export default function HomePage() {
           {splitIntro('{研究}{内容}{怎么}{被创作、}{被呈现、}{被看见。}', !phoneWrap).map((t, i) => (
             <span key={`b${i}`} className="hero-ch">{t}</span>
           ))}
+          {/* 原第三段并进第一段(2026-10-31 用户:段落太多) */}
+          {splitIntro('{现在我}{边设计、}{边实现，}{AI coding、}{skills、}{PR }{是常态。}{同时，}{把看到的、}{想到的，}{写成}{文章。}', !phoneWrap).map((t, i) => (
+            <span key={`d${i}`} className="hero-ch">{t}</span>
+          ))}
           </p>
           <p>
-          {splitIntro('曾在 ').map((t, i) => (
-            <span key={`b2${i}`} className="hero-ch">{t}</span>
-          ))}
-          {/* 单元带尾空格(nowrap 粘在词后):后续段不再以空格开头,免得折行后行首悬空格 */}
-          <span className="hero-ch hero-intro-unit">
-            {/* 字标 SVG(描线复刻,见 NeteaseWordmark.tsx):包在 <b> 里吃重点词颜色 */}
-            <b className="hero-netease">
-              <NeteaseWordmark />
-            </b>{' '}
-          </span>
-          {splitIntro('担任 ').map((t, i) => (
-            <span key={`c0${i}`} className="hero-ch">{t}</span>
-          ))}
-          {/* 「UI 设计师」独立成单元:底下垫手绘灰色双笔下划线(2026-08-22 手绘样式,10-23 红改灰);
-              逗号并进单元防行首标点,但不吃下划线 */}
-          <span className="hero-ch hero-intro-unit">
-            <span className="hero-role-mark">
-              UI 设计师
-              {/* 双笔画手绘下划线(2026-08-22 用户:要两条的笔画感):主笔全宽扫过,
-                  第二笔更短、垫在中段下方 —— 快速回锋的双线。两条都是变宽实心笔触
-                  (上下缘不同相位抖动 = 粗细一直在变);preserveAspectRatio none 随词宽拉伸 */}
-              <svg aria-hidden="true" className="hero-role-line" viewBox="0 0 200 24" preserveAspectRatio="none">
-                {/* hover 画笔重描:每笔一张遮罩,沿笔画中线的粗描边按 dashoffset 扫开 ——
-                    笔画本身是变宽实心轮廓、没有可描的中线,只能用遮罩露出来。
-                    两笔各用各的遮罩:中线描边够粗时会盖到邻笔边缘 */}
-                <defs>
-                  <mask id="hero-role-m1" maskUnits="userSpaceOnUse" x="-4" y="0" width="208" height="24">
-                    <path pathLength={1} d="M0 10.2 L203 6.8" />
-                  </mask>
-                  <mask id="hero-role-m2" maskUnits="userSpaceOnUse" x="-4" y="0" width="208" height="24">
-                    <path pathLength={1} d="M19 16.6 L143 15.4" />
-                  </mask>
-                </defs>
-                <path mask="url(#hero-role-m1)" d="M4 7.5 C 30 5.8, 60 8, 90 6.6 C 120 5.4, 155 7.2, 194 5.2 C 197 5, 198 6, 197.5 7.2 C 197 8.6, 194 9.4, 190 9.8 C 158 12, 124 10, 92 11.4 C 62 12.6, 32 11, 7 12.6 C 4.6 12.7, 3.4 11.6, 3.5 10 C 3.6 8.8, 3.8 7.9, 4 7.5 Z" />
-                <path mask="url(#hero-role-m2)" d="M22 15.5 C 50 13.8, 85 15.6, 118 14 C 128 13.5, 136 14.2, 138 15 C 139.5 15.9, 137 16.9, 132 17.3 C 100 19.4, 66 17.4, 35 19 C 28 19.3, 23.5 18.6, 23 17.4 C 22.6 16.6, 22.4 15.9, 22 15.5 Z" />
-              </svg>
-              {/* 画笔:与下划线同框,笔尖跟着遮罩的扫开进度走(轨迹见 writing.css hero-pen-track) */}
-              <span aria-hidden="true" className="hero-role-pen">
-                <span className="hero-role-pen-track">
-                  <svg className="hero-role-pen-icon" viewBox="0 0 24 24">
-                    <path d="M16.2 3.8a2.3 2.3 0 0 1 3.3 0l.7.7a2.3 2.3 0 0 1 0 3.3L8.5 19.5 3 21l1.5-5.5Z" />
-                  </svg>
-                </span>
-              </span>
-            </span>
-            ，
-          </span>
-          {splitIntro('{设计}{内容}{产品的}{视觉体验，}{创作者}{平台、}{阅读、}{社区这类，}{做界面、图标系统和动效。}', !phoneWrap).map(
+          {/* 全部用正常字(2026-10-31 用户):去掉 NetEase 字标 SVG 和「UI 设计师」手绘下划线 + 画笔;
+              NeteaseWordmark.tsx 和 simple.css 里 .hero-netease / .hero-role-* 样式先留着不挂 */}
+          {splitIntro('{曾在 }{NetEase }{担任 }{UI 设计师，}{设计}{内容}{产品的}{视觉体验，}{创作者}{平台、}{阅读、}{社区这类，}{做界面、图标系统和动效。}', !phoneWrap).map(
             (t, i) => (
               <span key={`c${i}`} className="hero-ch">{t}</span>
             ),
           )}
-          </p>
-          <p>
-          {splitIntro('{现在我}{边设计、}{边实现，}{AI coding、}{skills、}{PR }{是常态。}{同时，}{把看到的、}{想到的，}{写成}{文章。}', !phoneWrap).map((t, i) => (
-            <span key={`d${i}`} className="hero-ch">{t}</span>
-          ))}
           </p>
           {/* 联系方式一句话(2026-10-25 用户:单栏时用这句,不用公众号 / 邮箱两个胶囊,底部不再挤一堆);
               宽屏仍用左下角的胶囊,这句隐藏(simple.css) */}
@@ -503,12 +460,16 @@ export default function HomePage() {
       <LocalTime />
       {/* 入场扫光调参面板:只在本地开发出现(2026-10-25 用户) */}
       {import.meta.env.DEV && !IS_EMBED && <RevealTuner />}
+      {/* 大纲模式开关(只在本地测试版):显示网格和每个元素的边框 */}
+      {import.meta.env.DEV && !IS_EMBED && <DevOutline />}
       {/* 作品导航刻度:宽屏双栏才出现(2026-10-25 用户:参考 Codex 的消息摘要刻度) */}
       <WorkRail items={WORKS} />
       </div>
       <section className="works" aria-label="代表作">
         {WORKS.map((w) => (
           <article className="work" key={w.title}>
+            {/* 每条作品顶上一条通栏分割线,和这条作品是一组、一起浮现(2026-10-31 用户) */}
+            <div aria-hidden="true" className="work-rule" />
             {/* 年份与标题同一行(2026-10-23 用户) */}
             <div className="work-head">
               <p className="work-year">{feedChars(w.date)}</p>
@@ -542,12 +503,14 @@ type Cover = { src: string; title: string };
 /* 四图式:两行两列,依次浮现(--i 控制每张的延迟,见 simple.css .gallery) */
 /* 小尺寸版本(site/scripts/build-work-srcset.py 生成):x.webp?v=2 → x-960.webp?v=2 */
 const sized = (src: string, w: number) => src.replace(/\.webp(\?|$)/, `-${w}.webp$1`);
-/* 卡片在各布局下的实际显示宽度(两栏:作品区 = 100vw − 624;单栏:100vw − 64 / 手机 − 32;
-   每张卡 ≥ 375 才并排,见 simple.css 的容器查询),浏览器据此挑 960 / 1280 / 1920 那张(1280 主要给 3 倍屏手机) */
+/* 卡片在各布局下的实际显示宽度(2026-10-31,Tailwind 断点、槽 16):
+   ≥ lg 1024 卡片左右排,图片组 = (100vw − 64 − 16) / 2 = 50vw − 40;≥ xl 1280 封面两列,每张 25vw − 28;
+   md 768–1023 单列,封面两列,每张 (100vw − 64 − 16) / 2 = 50vw − 40;sm 640–767 单列一列 100vw − 64;< 640 是 100vw − 32。
+   浏览器据此挑 960 / 1280 / 1920 那张(1280 主要给 3 倍屏手机) */
 const CARD_SIZES =
-  '(min-width: 1390px) calc(50vw - 320px), (min-width: 1152px) calc(100vw - 624px), (min-width: 830px) calc(50vw - 40px), calc(100vw - 32px)';
-/* 单张通栏时图片占满整栏(2026-10-24):宽屏右栏 = 100vw − 624,单栏 = 100vw − 左右边距 */
-const FULL_SIZES = '(min-width: 1152px) calc(100vw - 624px), (min-width: 601px) calc(100vw - 64px), calc(100vw - 32px)';
+  '(min-width: 1280px) calc(25vw - 28px), (min-width: 768px) calc(50vw - 40px), (min-width: 640px) calc(100vw - 64px), calc(100vw - 32px)';
+/* 单张通栏时图片占满整个图片组 */
+const FULL_SIZES = '(min-width: 1024px) calc(50vw - 40px), (min-width: 640px) calc(100vw - 64px), calc(100vw - 32px)';
 
 function Gallery({ items }: { items: { src: string; tint?: string; zoom?: number }[] }) {
   return (

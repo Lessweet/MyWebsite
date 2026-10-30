@@ -13,7 +13,7 @@ type Item = { date: string; title: string; summary?: string };
 type Block = { el: HTMLElement; work: number };
 
 /* 宽屏双栏;或者电脑上(有鼠标悬停)窗口窄成单列时也放在右上角(2026-10-25 用户)。手机、平板不显示 */
-const WIDE = '(min-width: 1152px), (hover: hover) and (pointer: fine) and (min-width: 601px)';
+const WIDE = '(min-width: 1024px), (hover: hover) and (pointer: fine) and (min-width: 640px)';   /* Tailwind lg / sm */
 
 /* 从页面上收集每条作品:滚动定位按它的文字块(.work-head)算,屏幕里有没有按整条作品算 */
 function collectBlocks(): Block[] {
@@ -65,10 +65,9 @@ export default function WorkRail({ items }: { items: Item[] }) {
       });
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) c = blocks.length - 1;
       setCurrent(c);
-      const twoCol = window.matchMedia('(min-width: 1152px)').matches;
-      /* 单列:第一条作品的日期滑到窗口顶部(离顶 57,点刻度定位也落在这)才出现(2026-10-25 用户:等第一个作品到顶部) */
+      /* 第一条作品的日期滑到窗口顶部(2026-10-31 整页网格后宽屏也一样,不再有钉住的左栏)(离顶 57,点刻度定位也落在这)才出现(2026-10-25 用户:等第一个作品到顶部) */
       const firstHead = blocks[0].el.querySelector('.work-head') ?? blocks[0].el;
-      setAway(!twoCol && firstHead.getBoundingClientRect().top > 60);
+      setAway(firstHead.getBoundingClientRect().top > 60);
     };
     update();
     window.addEventListener('scroll', update, { passive: true });
