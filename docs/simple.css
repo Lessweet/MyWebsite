@@ -1737,7 +1737,7 @@ body.theme-dark .ol-toggle[aria-pressed="true"] { background: #D6248A; border-co
 .outline-mode .work-title *,
 .outline-mode .work-year * { outline: none; }   /* 逐字入场的小块不描,只看段落 / 块级元素 */
 /* 大纲模式的间距标注:尺寸线 + 数值胶囊,画在页面坐标上(随页面滚动),DevOutline 量好位置下发 */
-.ol-marks { position: absolute; top: 0; left: 0; width: 100%; height: 0; z-index: 56; pointer-events: none; }
+.ol-marks { position: absolute; top: 0; left: 0; width: 100%; height: 0; z-index: 56; pointer-events: none; overflow-x: clip; }   /* 横向裁掉:窗口变窄时上一轮的长标注不把页面撑宽 */
 .ol-mark { position: absolute; box-sizing: border-box; }
 .ol-mark-v { width: 9px; margin-left: -4px; border-top: 1px solid #D6248A; border-bottom: 1px solid #D6248A; }
 .ol-mark-v::before { content: ''; position: absolute; left: 4px; top: 0; bottom: 0; border-left: 1px solid #D6248A; }
