@@ -1,0 +1,257 @@
+/* V6 首屏(草稿) */
+:root {
+  --bg: #FDFDFC;
+  --ink: #1D1D1F;
+  --ink-2: #86868B;
+  --line: rgba(0, 0, 0, 0.1);
+  --fill: #F2F2F4;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
+}
+/* 深浅色:默认跟系统;右上角手动切过就以 html[data-theme] 为准 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #000000; --ink: #F5F5F7; --ink-2: #A1A1A6; --line: rgba(255, 255, 255, 0.14); --fill: #1C1C1E; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #000000; --ink: #F5F5F7; --ink-2: #A1A1A6; --line: rgba(255, 255, 255, 0.14); --fill: #1C1C1E; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  transition: background-color 0.3s ease, color 0.3s ease;
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: inherit; text-decoration: none; }
+
+.v6 { position: relative; overflow-x: clip; }
+
+/* 顶栏:只留名字和联系方式,浮在首屏上面 */
+.v6-top {
+  /* 固定在屏幕顶部,往下滚一直在(2026-12-23 用户);整条不挡点击,只有两枚胶囊能点 */
+  position: fixed; z-index: 30; inset: 0 0 auto 0; pointer-events: none;
+  display: flex; align-items: center; justify-content: space-between;
+  /* 名字和右边一组贴屏幕左右两边(2026-12-23 试过收到中间 960 宽,用户改回两边;胶囊效果保留) */
+  padding: 10px clamp(20px, 4vw, 48px);   /* 整条 60 高(之前 88,用户:太高) */
+  font-size: 16px; line-height: 24px;
+}
+/* 整条顶栏的底:一整条横贯屏幕的模糊,内容滚到它后面就糊掉、压上一点页面底色;下沿是齐的,不做渐变淡出(试过,用户否了)
+   (2026-12-23 用户:背景模糊指的是整条控件的底,不是只有两枚胶囊) */
+.v6-top::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  /* 轻一点:模糊 12、底色 45%、不加饱和度(之前 20 / 60% / 1.5,用户:不要太夸张) */
+  /* 底色不用页面的纯黑 / 纯白,用抬起一档的灰(--fill),再压实一点:滚到白图、黑图上面,顶栏都和背后分得开,字也都看得清(2026-12-23 用户) */
+  background: color-mix(in srgb, var(--fill) 78%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  /* 停在页面最顶上时没有这条底,往下滚了才出现(2026-12-23 用户) */
+  opacity: 0; transition: background 0.3s, opacity 0.3s;
+}
+.v6-top[data-scrolled]::before { opacity: 1; }
+/* 橙底首屏上:只模糊,不压页面底色(压了会在橙色上出一条脏带) */
+.v6:not([data-hero="plain"]) .v6-top:not([data-past])::before { background: transparent; }
+/* 名字、右边一组各自坐在一枚玻璃胶囊里:小物件转到顶栏后面时,字压在玻璃上照样看得清(2026-12-23 用户:直接放会和元素重叠看不清) */
+/* 名字、右边一组:不要胶囊底了,就是字和图标(2026-12-23 用户)。之前各坐一枚玻璃胶囊;现在滚动时靠整条顶栏的模糊底托着 */
+.v6-mark, .v6-top nav { display: flex; align-items: center; height: 40px; pointer-events: auto; }
+.v6-mark { padding: 0; font-weight: 600; letter-spacing: 0.02em; }
+.v6-mark i { margin-left: 8px; font-style: normal; font-weight: 400; }
+.v6-top nav { gap: 6px; padding: 0; margin-right: -8px; }   /* 最右的图标按钮自己有一圈留白,往外挪 8,图形才贴齐右边距 */
+.v6-top nav a { color: var(--ink-2); transition: color 0.2s; }
+.v6-top nav a:hover { color: var(--ink); }
+.v6-theme {
+  width: 32px; height: 32px; padding: 0;
+  border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer;
+  display: grid; place-items: center;
+  transition: background-color 0.2s, scale 0.2s var(--ease);
+}
+.v6-theme:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+/* 首屏底色开关:一个半橙半白的小圆,点一下在橙底 / 素底之间切换(对比用) */
+.v6-swatch i { width: 16px; height: 16px; border-radius: 50%; background: linear-gradient(90deg, #FF611A 50%, #FDFDFC 50%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 25%, transparent); transition: rotate 0.4s var(--ease); }
+.v6[data-hero="plain"] .v6-swatch i { rotate: 180deg; }
+.v6-theme:active { scale: 0.9; }
+.v6-theme svg { grid-area: 1 / 1; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: opacity 0.25s, rotate 0.4s var(--ease), scale 0.4s var(--ease); }
+.v6-theme .moon { opacity: 0; rotate: -60deg; scale: 0.6; }
+:root[data-theme="dark"] .v6-theme .sun { opacity: 0; rotate: 60deg; scale: 0.6; }
+:root[data-theme="dark"] .v6-theme .moon { opacity: 1; rotate: 0deg; scale: 1; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .v6-theme .sun { opacity: 0; rotate: 60deg; scale: 0.6; }
+  :root:not([data-theme="light"]) .v6-theme .moon { opacity: 1; rotate: 0deg; scale: 1; }
+}
+
+/* 首屏有两种底色,右上角的小圆点切换(2026-12-23 用户:橙色还是白色很纠结,做个开关对比着看),选择记在 localStorage('v6-hero'):
+   - 默认 橙底:站点一直在用的强调橙,深浅色下都是这块颜色,里面的字一律用白
+   - plain 素底:就是页面底色,字用正常的墨色
+   两种都有一层大小不均的网点(Hero.tsx 画在 canvas 上,鼠标所在的一片稍微变大变深);四周的小物件都是 3D 质感的,
+   绕着中心慢慢转,靠边的会伸出首屏。不占满一屏,下面的作品露个头 */
+.hero {
+  position: relative;
+  min-height: max(84svh, 560px);
+  display: grid; place-items: center;
+  padding: 96px 20px 72px;
+  overflow: hidden;
+  container-type: inline-size;
+  color: var(--ink);
+  background: var(--bg);
+}
+.hero-dots { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.v6:not([data-hero="plain"]) .hero {
+  --ink: #fff; --ink-2: rgba(255, 255, 255, 0.8); --line: rgba(255, 255, 255, 0.3);
+  color: #fff; background: #FF611A;
+}
+/* 橙底时顶栏压在色块上:白字,胶囊和「看作品」按钮是同一种浅色玻璃(2026-12-23 用户:不要深色胶囊)。
+   玻璃本身是白色半透明,只把背后的东西模糊并压暗一点点,物件转到后面时白字还能读 */
+.v6:not([data-hero="plain"]) .v6-top:not([data-past]) { --ink: #fff; --ink-2: rgba(255, 255, 255, 0.9); color: #fff; }
+.v6-top { color: var(--ink); }
+
+/* —— 四周一圈小物件:位置由 Hero.tsx 每帧写 transform(cqw / cqh),这里只管大小、进场和样子 —— */
+.hero-things { position: absolute; inset: 0; pointer-events: none; container-type: size; }
+.stk {
+  position: absolute; left: 50%; top: 50%;
+  width: clamp(calc(var(--s) * 0.52px), calc(var(--s) * 0.074cqw), calc(var(--s) * 1.2px));
+  aspect-ratio: var(--ar);
+  will-change: transform;
+}
+/* 进场(参考 OpenAI「Cooking with Codex」片尾):不淡入、不从小变大,一出现就是完整的;
+   一边向外散开(位置由 Hero.tsx 算),一边各自转一点角度再停稳(--r0:每个物件的起始偏角,有正有负) */
+.stk-fly { display: block; width: 100%; height: 100%; animation: stk-in 1.5s cubic-bezier(0.16, 1, 0.3, 1) both, stk-float var(--ft, 4s) ease-in-out 1.5s infinite alternate; }
+/* 进场停稳以后,每一件自己再慢慢漂:挪一点、歪一点,方向 / 幅度 / 快慢各不相同(Hero.tsx 写 --fx --fy --fr --ft)。
+   从原位出发来回,所以接在进场后面不会跳 */
+@keyframes stk-float { from { translate: 0 0; rotate: 0deg; } to { translate: var(--fx, 0) var(--fy, 8px); rotate: var(--fr, 3deg); } }
+.stk-body { display: block; width: 100%; height: 100%; rotate: var(--r); }
+.stk img { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+/* 单色图形(字标、气泡标):用遮罩上色,跟着深浅色走 */
+.stk-mask {
+  display: block; width: 100%; height: 100%;
+  background: var(--ink);
+  -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat;
+}
+.stk svg { display: block; width: 100%; height: 100%; fill: var(--ink); }
+.stk svg.stk-scribble { fill: none; stroke: #1D1D1F; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+/* 卡片类(封面、Banner):只有圆角,不加投影(2026-12-23 用户) */
+.stk-card { display: block; width: 100%; height: 100%; overflow: hidden; }
+.stk-card img { object-fit: cover; }
+/* 鼠标停在某一件上:这一件跟着鼠标——朝鼠标那边歪过去(3D)、也跟着挪一点,不放大、不抬起(2026-12-23 用户:要和公众号封面墙一样是跟着鼠标的)。
+   接鼠标的是外层 .stk(它自己不跟着歪),动的是里面的 .stk-body;--hx / --hy 是鼠标在这件里的位置(-0.5 ~ 0.5),Hero.tsx 写进来。
+   旋转是 rotate,这里用 transform,互不干扰 */
+@media (hover: hover) {
+  .stk { pointer-events: auto; --hx: 0; --hy: 0; }
+  .stk-body {
+    /* 只跟着鼠标平移,不做往屏幕里外翻的 3D 倾斜(2026-12-24 用户:hover 不要 Z 向旋转) */
+    transform: translate(calc(var(--hx) * 22px), calc(var(--hy) * 22px));
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .stk:hover { z-index: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .stk-body { transform: none; } }
+@keyframes stk-in { from { rotate: var(--r0, -20deg); } to { rotate: 0deg; } }
+/* 内联 SVG 物件:颜色各自写死 / 跟首屏的字,不吃上面 .stk svg 的统一填色 */
+.stk svg.stk-raw { fill: none; overflow: visible; }
+/* 封面贴纸:原来是一圈 5px 的厚白边,角上很愣(2026-12-23 用户)。改成平滑的大圆角,不加任何描边
+   (试过半透明白描边:压在深色封面上会发灰,像一圈脏边,用户否了) */
+.stk-paper { position: relative; display: block; width: 100%; height: 100%; border-radius: 16%/34%; corner-shape: squircle; overflow: hidden; }
+.stk-paper img { object-fit: cover; }
+/* 终端窗口:底板也是同一种平滑大圆角(2026-12-23 用户:有圆角的元素都用这种) */
+.stk-panel { display: block; width: 100%; height: 100%; background: #fff; border-radius: 16%/26%; corner-shape: squircle; overflow: hidden; }
+.stk-term { display: block; width: 100%; height: 100%; background: #1D1D1F; border-radius: 16%/26%; corner-shape: squircle; overflow: hidden; }
+
+/* —— 中间文字:小字 / 标题 / 一句话 / 按钮,字号克制、标题不加粗(参考 LifeVal) —— */
+.hero-copy {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+}
+.hero-copy > * { animation: copy-in 0.8s var(--ease) both; }
+.hero-copy > :nth-child(2) { animation-delay: 0.06s; }
+.hero-copy > :nth-child(3) { animation-delay: 0.12s; }
+.hero-copy > :nth-child(4) { animation-delay: 0.18s; }
+@keyframes copy-in { from { opacity: 0; transform: translateY(12px); } }
+
+.hero-who { margin: 0; font-size: clamp(16px, 1.5cqw, 20px); line-height: 1.4;   /* 原来 14,太小(2026-12-23 用户) */ font-weight: 400; letter-spacing: 0.01em; }
+
+/* 标题 = 上下翻动的身份:不加底色、不倾斜,只有字在一个看不见的窗口里上下滑 */
+.hero-title { margin: 26px 0 0; font-size: clamp(36px, 4.9cqw, 64px); line-height: 1.2; font-weight: 500; letter-spacing: -0.025em; }
+.role {
+  position: relative;
+  display: block;
+  height: 1.2em; min-width: 3em;
+  padding: 0; border: 0; background: none;
+  font: inherit; letter-spacing: inherit; color: var(--ink);
+  overflow: hidden;
+  cursor: pointer;
+  transition: width 0.5s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+  /* 上下出入口各留一点渐隐,字不是被硬切掉 */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 84%, transparent 100%);
+}
+.role:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 6px; }
+.role-word {
+  position: absolute; left: 50%; top: 0;
+  padding: 0 0.08em; line-height: 1.2em; white-space: pre;
+  transform: translate(-50%, 0);
+}
+/* 一个字一个字地换,往上翻(2026-12-23 用户):新词的字从下面依次升上来,旧词的字依次往上出去 */
+.role-word .ch {
+  display: inline-block;
+  transition: transform 0.55s var(--ease) calc(var(--ci) * 45ms), opacity 0.3s ease calc(var(--ci) * 45ms);
+}
+.role-word.out .ch { transform: translateY(-100%); opacity: 0; }
+.role-word.wait .ch { transform: translateY(100%); opacity: 0; transition: none; }
+
+.hero-slogan { margin: 22px 0 0; font-size: clamp(17px, 1.7cqw, 22px); line-height: 1.5;   /* 原来 16,太小(2026-12-23 用户) */ font-weight: 400; }
+
+/* Liquid Glass 胶囊,不加投影。素底:一层很淡的墨色做玻璃体;橙底:白色半透明 + 背后提亮 */
+.hero-cta {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 28px; padding: 11px 18px 11px 22px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 9%, transparent), color-mix(in srgb, var(--ink) 4%, transparent) 55%, color-mix(in srgb, var(--ink) 7%, transparent));
+  backdrop-filter: blur(14px) saturate(1.8); -webkit-backdrop-filter: blur(14px) saturate(1.8);
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.5), inset 0 -1px 0.5px rgba(255, 255, 255, 0.15), inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent);
+  font-size: 16px; line-height: 20px; font-weight: 500;
+  transition: background-color 0.2s, scale 0.2s var(--ease);
+}
+.hero-cta:hover { background-color: color-mix(in srgb, var(--ink) 6%, transparent); }
+.v6:not([data-hero="plain"]) .hero-cta {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1) 55%, rgba(255, 255, 255, 0.2));
+  backdrop-filter: blur(14px) saturate(1.8) brightness(1.12); -webkit-backdrop-filter: blur(14px) saturate(1.8) brightness(1.12);
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.75), inset 0 -1px 0.5px rgba(255, 255, 255, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.2), inset 0 0 12px rgba(255, 255, 255, 0.12);
+}
+.v6:not([data-hero="plain"]) .hero-cta:hover { background-color: rgba(255, 255, 255, 0.14); }
+.v6[data-hero="plain"] .hero-slogan { color: var(--ink-2); }
+/* 素底时首屏和下面是同一个底色,没有色块的边:伸出底边的物件和网点如果一刀切会卡出一条硬边,
+   所以最下面一段渐隐掉(2026-12-23 用户)。橙底不加 —— 那条边就是色块自己的边 */
+.v6[data-hero="plain"] .hero-things, .v6[data-hero="plain"] .hero-dots {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 140px), transparent calc(100% - 8px));
+  mask-image: linear-gradient(#000 calc(100% - 140px), transparent calc(100% - 8px));
+}
+.hero-cta:active { scale: 0.96; }
+.hero-cta svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* —— 手机:首屏更矮,小物件全部保留、整体缩小,贴边的会伸出屏幕 —— */
+@media (max-width: 720px) {
+  /* 66svh 在真机上显得矮(2026-12-23 用户)→ 80svh,下面还露出「简介」的标题 */
+  .hero { min-height: max(80svh, 520px); padding: 88px 20px 64px; }
+  .hero-title { margin-top: 20px; }
+  .hero-slogan { margin-top: 16px; }
+  .hero-cta { margin-top: 22px; }
+  /* 手机:物件小一号(原来最小是基准的 0.52 倍,在手机上太大、太挤,2026-12-23 用户),不压顶栏靠 Hero.tsx 里把圈压扁、下移(试过把物件层从顶栏下面开始,结果物件被齐齐切掉一截) */
+  .stk { width: calc(var(--s) * 0.44px); }   /* 0.34 在真机上又太小(用户)→ 0.44 */
+  /* 顶栏胶囊也收小一点 */
+  /* 左右边距和下面内容的边距(feed.css 的 --pad)是同一条式子:顶栏的字要和内容左右对齐(2026-12-23 用户:原来写死 20,比内容靠外) */
+  .v6-top { padding: 8px clamp(24px, calc(16vw - 36px), 240px); }
+  .hero-slogan { font-size: 14px; }   /* 手机 14(2026-12-24 用户) */
+  /* 顶栏、按钮手机上也是 16,和电脑一样(2026-12-24 用户:去掉「电脑比手机大 2 号」) */
+  .v6-mark, .v6-top nav { height: 36px; }
+  .v6-top nav { gap: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stk-fly, .hero-copy > * { animation-duration: 0.01s; animation-delay: 0s; }
+  .stk-fly { animation: none; }
+  .role-word .ch, .role { transition-duration: 0.01s; transition-delay: 0s; }
+}
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
