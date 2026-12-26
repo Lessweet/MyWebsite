@@ -1,0 +1,245 @@
+/* V6 首屏 · 试片版(HeroLab.tsx)。顶栏、文字的字号、身份翻动这些还用 hero.css 里的,这里只管:
+   左右两栏的结构、试片板(发丝线格子)、每一格的标注、每一片里面的样子。 */
+
+.hero.lab {
+  /* 左边距 = 下面内容区到屏幕边的距离(和 feed.css 的 --pad / --slide / --gut 是同一组式子):首屏的字和下面三栏左边对齐 */
+  --pad: clamp(24px, calc(16vw - 36px), 240px);
+  --gut: calc((100vw - min(960px, calc(100vw - 2 * var(--pad)))) / 2);
+  --edge: clamp(20px, 4vw, 48px);                     /* 顶栏左右的边距:试片板的右边贴它,不贴内容区 —— 板子是往屏幕外排的 */
+  /* 一格的边长:跟着首屏宽走;屏幕矮的时候按高度封顶,三行加起来不把首屏撑过 80svh */
+  --cell: clamp(104px, min(12.2cqw, calc((80svh - 188px) / 3)), 200px);
+  --hair: color-mix(in srgb, var(--ink) 9%, transparent);
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  /* 没轮到的试片:去色 + 压暗(--rest);线稿和文字的那几片本来就细,少压一点(--rest-line);标注的灰度(--cap) */
+  --rest: 0.55; --rest-line: 0.62; --cap: 46%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: clamp(28px, 4vw, 72px);
+  place-items: center start;
+  /* 左右不用 padding(字号是按首屏宽度的 cqw 算的,加了 padding 字会跟着缩),边距挂在两栏自己身上 */
+  padding: 104px 0 56px;
+  min-height: max(80svh, 600px);
+}
+@supports (width: round(down, 1px, 1px)) {
+  .hero.lab { --cell: round(down, clamp(104px, min(12.2cqw, calc((80svh - 188px) / 3)), 200px), 1px); }   /* 取整:发丝线不会落在半个像素上发虚 */
+}
+/* 浅色底上同样的压暗会像蒙了一层雾、像「禁用」,所以留得多一些 */
+:root[data-theme="light"] .hero.lab { --rest: 0.7; --rest-line: 0.8; --cap: 58%; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .hero.lab { --rest: 0.7; --rest-line: 0.8; --cap: 58%; } }
+
+/* —— 左:文字,靠左 —— */
+.hero.lab .hero-copy { align-items: flex-start; text-align: left; margin-left: var(--gut); min-width: 0; }
+.hero.lab .role { margin-left: -0.08em; }
+.hero.lab .role-word { left: 0; transform: none; }
+.hero.lab .hero-slogan { max-width: 17.5em; text-wrap: balance; }
+
+/* —— 右:试片板 —— */
+.lab-board { position: relative; justify-self: end; margin-right: var(--edge); }
+.lab-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin: 0 0 12px; padding: 0 10px;          /* 左右缩进和每格的标注一样 */
+  font: 500 12px/16px var(--mono); letter-spacing: 0.04em; color: var(--ink-2);
+  animation: copy-in 0.8s var(--ease) 0.2s both;
+}
+.lab-head span:first-child { font-family: var(--font); letter-spacing: 0.02em; color: var(--ink); }
+.lab-head i { font-style: normal; margin-left: 0.9em; color: var(--ink-2); }
+.lab-grid { position: relative; display: grid; grid-template-columns: repeat(4, var(--cell)); grid-auto-rows: var(--cell); }
+/* 发丝线格子:比试片板本身大一圈,往右一直画到屏幕外,四边渐隐 —— 板子没有边,后面还能接着排。
+   往下只多画 48px(首屏底边到板子的距离比一格小,多画会被首屏硬切一刀);往上在碰到顶栏之前就隐掉 */
+.lab-grid::before {
+  content: ''; position: absolute; z-index: 0; pointer-events: none;
+  inset: calc(var(--cell) * -1) calc(var(--cell) * -4) -48px calc(var(--cell) * -1);
+  background-image: linear-gradient(to right, var(--hair) 1px, transparent 1px), linear-gradient(to bottom, var(--hair) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--cell), #000 calc(var(--cell) * 5), transparent calc(var(--cell) * 7.6)), linear-gradient(to bottom, transparent calc(var(--cell) * var(--lab-top, 0.62)), #000 var(--cell), #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--cell), #000 calc(var(--cell) * 5), transparent calc(var(--cell) * 7.6)), linear-gradient(to bottom, transparent calc(var(--cell) * var(--lab-top, 0.62)), #000 var(--cell), #000 calc(100% - 48px), transparent);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+  animation: lab-lines 1.4s ease 0.1s both;
+}
+@keyframes lab-lines { from { opacity: 0; } }
+
+/* —— 一格 —— */
+.tile {
+  position: relative; z-index: 1; color: var(--ink);
+  /* 一格一格原地出现:淡入 + 上移一点 + 从 0.94 放到 1;顺序是跳着来的(--o),不是从左到右扫一遍 */
+  animation: tile-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(0.3s + var(--o) * 60ms);
+  touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+}
+@keyframes tile-in { from { opacity: 0; translate: 0 14px; scale: 0.94; } }
+/* 试片本身:78% 的正方形,略偏上,给下面的标注让位。格子小的时候标注占的比例变大,正方形跟着收一点、底边抬高
+   (底下至少留 23px 给标注,顶上至少留 6px),所以哪个宽度都不会压到标注。
+   没轮到的是去色、压暗的定格;轮到 / 被碰到才上色 */
+.tile-stage {
+  --sz: min(78%, calc(100% - 29px));
+  position: absolute; width: var(--sz); height: var(--sz); left: calc((100% - var(--sz)) / 2); bottom: max(15%, 23px); container-type: size;
+  filter: saturate(0); opacity: var(--rest);
+  /* 暗下去:慢(0.9 秒);亮起来:快(0.45 秒),并且一格一格错开一点 —— 换身份时不是整板一起闪一下 */
+  transition: filter 0.9s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.tile:is([data-id="vector"], [data-id="easing"], [data-id="writing"], [data-id="type"], [data-id="terminal"], [data-id="icon"], [data-id="genui"]) { --rest: var(--rest-line); }
+.tile.on .tile-stage, .tile[data-touch] .tile-stage, .lab-grid[data-intro] .tile-stage {
+  filter: none; opacity: 1;
+  transition: filter 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1); transition-delay: calc(120ms + var(--o) * 25ms);
+}
+.tile[data-touch] .tile-stage, .lab-grid[data-intro] .tile-stage { transition-delay: 0s; }
+.tile-cap {
+  position: absolute; left: 10px; right: 10px; bottom: 8px; margin: 0;
+  display: flex; justify-content: space-between; gap: 8px;
+  /* 12px;格子小的时候跟着缩到 10(字宽和格宽一起缩,放得下的在哪个宽度都放得下) */
+  font: 500 clamp(10px, 0.83cqw, 12px)/1.3 var(--mono); letter-spacing: 0.01em; white-space: nowrap;
+  color: color-mix(in srgb, var(--ink) var(--cap), transparent);
+  transition: color 0.5s ease;
+}
+.tile-cap b { font-weight: 500; margin-right: 0.6em; }
+.tile-tool { opacity: 0; overflow: hidden; text-overflow: clip; transition: opacity 0.4s ease; }
+.tile.on .tile-cap, .tile[data-touch] .tile-cap, .lab-grid[data-intro] .tile-cap { color: var(--ink); }
+.tile.on .tile-tool, .tile[data-touch] .tile-tool, .lab-grid[data-intro] .tile-tool { opacity: 0.62; }
+@media (hover: hover) {
+  .tile:hover .tile-stage { filter: none; opacity: 1; transition-duration: 0.18s; transition-delay: 0s; }
+  .tile:hover .tile-cap { color: var(--ink); transition-duration: 0.18s; }
+  .tile:hover .tile-tool { opacity: 0.62; }
+}
+
+/* —— 各片里面 —— */
+.tile-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.t-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; color: var(--ink); font-family: var(--font); }
+.t-svg text { font-variant-numeric: tabular-nums; }
+
+/* Icon:换图标时轻轻弹一下 */
+.t-icon path.in { transform-box: fill-box; transform-origin: center; animation: icon-in 0.45s var(--ease) both; }
+@keyframes icon-in { from { opacity: 0; scale: 0.82; } }
+
+/* Type */
+.t-type { position: absolute; inset: 0; display: grid; place-items: center; }
+.t-type-w { font: 500 33cqw/1 -apple-system, system-ui, "Segoe UI Variable Display", "Inter", sans-serif; letter-spacing: -0.02em; white-space: nowrap; }
+.t-type-w b { font-weight: 500; }
+.t-type i { position: absolute; left: -6%; right: -6%; height: 1px; }
+.t-type-b { top: calc(50% + 33cqw * 0.355); background: #FF4D8D; }
+.t-type-x { top: calc(50% + 33cqw * 0.355 - 33cqw * 0.525); background: color-mix(in srgb, var(--ink) 22%, transparent); }
+
+/* Writing:封面 + 标题 + 日期。左右往外放到和标注对齐(格子边往里 10px) */
+.t-write { position: absolute; inset: 1% -6.8% -2%; display: flex; flex-direction: column; gap: 4.6cqw; text-align: left; }   /* 从上往下排:标题两行还是三行,封面都不动 */
+.t-write p { margin: 0; }
+.t-write-cv { position: relative; aspect-ratio: 1200 / 512; border-radius: 7cqw; corner-shape: squircle; overflow: hidden; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.t-write-cv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.6s ease; }
+.t-write-cv img.on { opacity: 1; }
+.t-write-t { font-size: 8.8cqw; line-height: 1.38; font-weight: 600; letter-spacing: -0.01em; max-height: 4.14em; overflow: hidden; }
+.t-write-t span { display: inline-block; white-space: pre; }
+.t-write.in .t-write-t span { animation: head-in 0.55s var(--ease) both; animation-delay: calc(var(--k) * 26ms); }
+@keyframes head-in { from { opacity: 0; translate: 0 70%; } }
+.t-write-d { display: flex; align-items: center; gap: 2.6cqw; font: 500 6.6cqw/1.2 var(--mono); letter-spacing: 0.03em; color: var(--ink-2); }
+.t-write-d i { width: 4.4cqw; height: 4.4cqw; border-radius: 50%; background: #07C160; }
+
+/* GenUI:提问的小胶囊 → 一行一行长出来的回答(带引用角标)→ 收成一张带图表的卡片 */
+.t-gen { --or: #FF611A; position: absolute; inset: 1% -6.8% 0; display: flex; flex-direction: column; gap: 5cqw; }
+.t-gen p { margin: 0; }
+.t-gen-q {
+  align-self: flex-end; display: flex; align-items: center; width: 48%; height: 13cqw; padding: 0 5cqw;
+  border-radius: 99px; background: color-mix(in srgb, var(--ink) 10%, transparent);
+  opacity: var(--g, 1); scale: calc(0.8 + 0.2 * var(--g, 1)); transform-origin: 100% 50%;
+}
+.t-gen-q i { width: 100%; height: 3.6cqw; border-radius: 99px; background: color-mix(in srgb, var(--ink) 46%, transparent); }
+.t-gen-l { display: flex; align-items: center; gap: 3cqw; height: 6cqw; }
+.t-gen-l i { position: relative; height: 4.6cqw; width: calc(var(--w, 80%) * var(--g, 1)); border-radius: 99px; background: color-mix(in srgb, var(--ink) 28%, transparent); }
+.t-gen-l.typing i::after { content: ''; position: absolute; right: -2.6cqw; top: -1.2cqw; width: 1.5cqw; height: 7cqw; border-radius: 1cqw; background: var(--or); }
+.t-gen-l b {
+  display: grid; place-items: center; width: 7.4cqw; height: 7.4cqw; border-radius: 50%;
+  font: 700 4.8cqw/1 var(--mono); color: #fff; background: var(--or);
+  scale: 0; transition: scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s ease;
+}
+.t-gen-l.cited b { scale: 1; }
+.t-gen.done .t-gen-l b { background: #1DB978; }
+.t-gen-card {
+  position: relative; flex: 1; min-height: 0; margin-top: 1cqw;
+  display: flex; align-items: flex-end; gap: 4cqw; padding: 7cqw 8cqw 6cqw;
+  border-radius: 9cqw; corner-shape: squircle;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent);
+  opacity: var(--g, 1); translate: 0 calc((1 - var(--g, 1)) * 6cqw);
+}
+.t-gen-card span { flex: 1; height: calc(var(--h, 1) * 100%); min-height: 1.5cqw; border-radius: 2.6cqw 2.6cqw 1cqw 1cqw; background: color-mix(in srgb, var(--or) 36%, transparent); }
+.t-gen-card span:last-of-type { background: var(--or); }
+.t-gen-card em { position: absolute; left: 6cqw; top: 6cqw; width: 8.4cqw; height: 8.4cqw; border-radius: 50%; background: #1DB978; scale: 0; transition: scale 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.t-gen-card em::after { content: ''; position: absolute; left: 33%; top: 18%; width: 24%; height: 46%; border: solid #fff; border-width: 0 1.3cqw 1.3cqw 0; rotate: 45deg; }
+.t-gen.done .t-gen-card em { scale: 1; }
+
+/* Code(终端) */
+.t-term {
+  position: absolute; inset: 3% -6.8%; display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 13cqw; corner-shape: squircle;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  font: 500 8.4cqw/1.5 var(--mono); text-align: left;
+}
+.t-term-bar { display: flex; gap: 2.8cqw; padding: 7cqw 8cqw 3cqw; }
+.t-term-bar b { width: 4.8cqw; height: 4.8cqw; border-radius: 50%; background: color-mix(in srgb, var(--ink) 20%, transparent); }
+.t-term-body { padding: 0 8cqw; }
+.t-term p { margin: 0; white-space: pre; overflow: hidden; }
+.t-term .p { color: var(--ink-2); }
+.t-term .u { color: var(--ink); }
+.t-term .o { color: #FF7A3D; }
+.t-term .a, .t-term .g { color: #1DB978; }
+.t-term .d { color: #F0506E; }
+.t-term u { display: inline-block; width: 0.55em; height: 1.05em; margin-left: 1px; vertical-align: -0.18em; background: currentColor; text-decoration: none; }
+.t-term u.blink { animation: term-blink 1.06s steps(1) infinite; }
+@keyframes term-blink { 50% { opacity: 0; } }
+
+/* 空位:不压暗,一直是一圈虚线 + 加号;碰到时虚线走起来、加号转四分之一圈 */
+.tile[data-id="next"] .tile-stage { filter: none; opacity: 1; }
+.t-next { position: absolute; inset: 0; color: color-mix(in srgb, var(--ink) 34%, transparent); transition: color 0.3s ease; }
+.t-next svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; overflow: visible; }
+.t-next .ring { stroke-dasharray: 3 4.4; }
+.t-next .plus { stroke-width: 1.5; transform-box: fill-box; transform-origin: center; transition: rotate 0.6s var(--ease); }
+@media (hover: hover) {
+  .tile:hover .t-next { color: var(--ink); }
+  .tile:hover .t-next .plus { rotate: 90deg; }
+  .tile:hover .t-next .ring { animation: next-march 0.9s linear infinite; }
+}
+@keyframes next-march { to { stroke-dashoffset: -7.4; } }
+
+/* 撤下来的两片(lab/index.ts 里没排):留着样式,换回来就能用 */
+.tile-cv.t-diff { inset: 5%; width: 90%; height: 90%; border-radius: 24%; corner-shape: squircle; image-rendering: pixelated; }
+.tile-cv.t-diff.done { image-rendering: auto; }
+.tile-cv.t-pixel { inset: 3%; width: 94%; height: 94%; image-rendering: pixelated; }
+
+/* 拿不到 WebGL 时的替身:一块渐变,至少格子不是空的 */
+.t-nogl::before { content: ''; position: absolute; inset: 8%; border-radius: 50%; }
+.t-nogl-orb::before { background: conic-gradient(from 40deg, #5B7CFF, #FF6FB1, #FFC53D, #5B7CFF); }
+.t-nogl-clay::before { background: radial-gradient(circle at 35% 30%, #FFB27A, #FF6A33 45%, #7A1D5C); }
+.t-nogl-glass::before { border-radius: 30%; background: repeating-linear-gradient(55deg, #2B5CFF 0 14%, #FF731A 14% 28%, #FF4D8D 28% 42%); }
+
+/* 格子变小以后:文章卡片的日期会缩到六七像素、还会顶到标注,不显示 */
+@media (max-width: 1240px) { .t-write-d { display: none; } }
+/* 格子再小,工具名和读数放不下:宁可不显示也不要截半个词 */
+@media (max-width: 1100px) and (min-width: 861px) { .tile-tool { display: none; } }
+
+/* —— 窄屏:上下两段。文字在上,试片板在下,铺满内容宽 —— */
+@media (max-width: 860px) {
+  .hero.lab {
+    --cell: calc((100cqw - var(--gut) * 2) / 4);
+    grid-template-columns: minmax(0, 1fr); row-gap: 36px; place-items: start stretch;
+    padding: 96px 0 56px; min-height: 0;
+  }
+  .hero.lab .hero-copy { margin: 0 var(--gut); }
+  .lab-board { justify-self: stretch; margin: 0 var(--gut); }
+  .lab-grid { --lab-top: 0.84; }   /* 上下排的时候格子线别往上伸进板标题、文字和按钮里 */
+}
+@media (max-width: 560px) {
+  .hero.lab { --cell: calc((100cqw - var(--gut) * 2) / 3); row-gap: 28px; padding: 84px 0 44px; }
+  .lab-grid { grid-template-columns: repeat(3, var(--cell)); --lab-top: 0.92; }
+  .lab-head { margin-bottom: 8px; padding: 0 7px; }
+  .tile-stage { --sz: min(76%, calc(100% - 26px)); bottom: max(19.5%, 21px); }
+  .tile-cap { left: 7px; right: 7px; bottom: 6px; font-size: 11px; }
+  .tile-tool { display: none; }
+  /* 会缩成看不清的小字的东西不显示;文章标题最多两行,超出的用省略号 */
+  .t-write { inset: 0 -7.4%; display: block; }   /* 不用 flex:flex 的子项用不了「超出两行省略」 */
+  .t-write-cv { margin-bottom: 5cqw; }
+  .t-write-d { display: none; }
+  .t-write-t { font-size: 10.8cqw; max-height: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  .t-write-t span { display: inline; white-space: normal; }
+  .t-gen, .t-term { left: -7.4%; right: -7.4%; bottom: 5%; }
+  .t-term { font-size: 9.8cqw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile, .lab-grid::before, .lab-head { animation: none; }
+  .t-write.in .t-write-t span, .t-icon path.in, .t-term u.blink, .tile:hover .t-next .ring { animation: none; }
+  .tile-stage, .tile.on .tile-stage { transition-duration: 0.2s; transition-delay: 0s; }
+}

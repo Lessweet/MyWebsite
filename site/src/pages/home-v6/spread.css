@@ -1,0 +1,284 @@
+/* V6 首屏 · 从中心向四周散开(HeroSpread.tsx)。
+   版式(.hero / .hero-copy / .hero-things / .stk 的大小、进场、漂浮、跟鼠标)沿用 hero.css,
+   这里只有那 12 件物件各自的样子。每件的逻辑在 spread/pieces.ts。
+   全部不加投影(2026-12-23 用户);圆角用平滑大圆角。 */
+
+.hero.sp {
+  --pc-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  /* 压在玻璃上的内容的颜色:橙底 / 深色素底上是白的,浅色素底上是黑的 */
+  --pc-on: #fff;
+  --pc-sel: #0D99FF;
+  /* 两种玻璃的料:面上的一层淡色、一圈细边、棱上的高光(浅色素底上玻璃要压暗一点才看得见) */
+  --gl-fill: rgba(255, 255, 255, 0.1); --gl-line: rgba(255, 255, 255, 0.26); --gl-hi: rgba(255, 255, 255, 0.9); --gl-lo: rgba(255, 255, 255, 0.4);
+  --fr-fill: rgba(255, 255, 255, 0.16);
+}
+.v6[data-hero="plain"] .hero.sp { --pc-on: #1D1D1F; --gl-fill: rgba(120, 124, 140, 0.1); --gl-line: rgba(0, 0, 0, 0.12); --gl-lo: rgba(0, 0, 0, 0.1); --fr-fill: rgba(236, 237, 242, 0.6); }
+:root[data-theme="dark"] .v6[data-hero="plain"] .hero.sp { --pc-on: #F5F5F7; --gl-fill: rgba(255, 255, 255, 0.08); --gl-line: rgba(255, 255, 255, 0.22); --gl-lo: rgba(255, 255, 255, 0.36); --fr-fill: rgba(255, 255, 255, 0.13); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .v6[data-hero="plain"] .hero.sp { --pc-on: #F5F5F7; --gl-fill: rgba(255, 255, 255, 0.08); --gl-line: rgba(255, 255, 255, 0.22); --gl-lo: rgba(255, 255, 255, 0.36); --fr-fill: rgba(255, 255, 255, 0.13); }
+}
+
+/* 手指也能碰(翻封面、换海报、让终端换一句);hero.css 里只给了鼠标 */
+.hero.sp .stk { pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.hero.sp .stk[data-id="posters"], .hero.sp .stk[data-id="covers"] { cursor: pointer; }
+.hero.sp .stk-body { position: relative; }
+.hero.sp .stk svg { overflow: visible; fill: none; }
+.hero.sp .stk text { font-family: var(--pc-mono); fill: var(--ink); stroke: none; user-select: none; }
+
+/* —— 立体的四件 + 网点球:一张画布 —— */
+.pc-cv { display: block; width: 100%; height: 100%; }
+
+/* —— 字体样张 —— */
+.pc-type { display: block; width: 100%; height: 100%; }
+.pc-type .gd { stroke: var(--ink); stroke-width: 1; opacity: 0.4; vector-effect: non-scaling-stroke; }
+.pc-type .gd.x, .pc-type .gd.desc { stroke-dasharray: 3 3; }
+.pc-type .gd.base { opacity: 0.9; }
+.hero.sp .pc-type .wd { font-family: inherit; letter-spacing: -0.04em; }
+.pc-type .gl, .pc-type .rd { font-size: 10px; opacity: 0.75; }
+.pc-type .gl { text-anchor: end; }
+
+/* —— 缓动曲线:画在一块 Liquid Glass 上(2026-12-25 用户) —— */
+/* 板:很通透,只压一点点淡色;棱上左上一道亮的高光、右下一道弱的;贴边一圈柔的内发光(厚玻璃的棱)。不加投影 */
+.pc-lg {
+  position: absolute; inset: 0; display: block;
+  border-radius: 16%; corner-shape: squircle;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--gl-fill) 160%, transparent), var(--gl-fill) 42%, color-mix(in srgb, var(--gl-fill) 130%, transparent));
+  /* 不支持「透镜」的浏览器:整块轻轻糊一点、提一点饱和度 */
+  backdrop-filter: blur(3px) saturate(1.3) brightness(1.04); -webkit-backdrop-filter: blur(3px) saturate(1.3) brightness(1.04);
+  box-shadow:
+    inset 0 0 0 1px var(--gl-line),
+    inset 2px 2px 1.5px -1px var(--gl-hi),
+    inset -2px -2px 1.5px -1px var(--gl-lo),
+    inset 0 0 16px 2px color-mix(in srgb, var(--gl-hi) 16%, transparent);
+}
+/* 支持的(Chromium):背后的画面在板的边上被折弯,中间几乎不糊 —— 位移图由 pieces.ts 按板的大小现画 */
+.pc-lg.lens { backdrop-filter: var(--lens) blur(0.5px) saturate(1.3) brightness(1.04); }
+.pc-defs { position: absolute; width: 0; height: 0; pointer-events: none; }
+.pc-ease { position: relative; display: block; width: 100%; height: 100%; }
+.pc-ease .gr { stroke: var(--pc-on); stroke-width: 1; opacity: 0.18; }
+.pc-ease .tr { stroke: var(--pc-on); stroke-width: 2; opacity: 0.28; stroke-linecap: round; }
+.pc-ease .cu { stroke: var(--pc-on); stroke-width: 3; stroke-linecap: round; }
+.pc-ease .hl { stroke: var(--pc-on); stroke-width: 1.25; opacity: 0.7; }
+.pc-ease .hd { fill: var(--bg); stroke: var(--pc-on); stroke-width: 1.75; }
+.v6:not([data-hero="plain"]) .pc-ease .hd { fill: #FF6C28; }
+.pc-ease .an, .pc-ease .bl, .pc-ease .dt { fill: var(--pc-on); }
+.hero.sp .pc-ease .rd { font-size: 10.5px; opacity: 0.85; fill: var(--pc-on); }
+
+/* —— 终端:深色的一张卡,三种底上都是它 —— */
+.pc-term { display: block; width: 100%; height: 100%; }
+.pc-term .bg { fill: #131314; stroke: rgba(255, 255, 255, 0.16); stroke-width: 1; }
+.hero.sp .pc-term text { font-size: 14px; fill: #F2F2F4; white-space: pre; }
+.hero.sp .pc-term text.dim { fill: rgba(242, 242, 244, 0.5); }
+.hero.sp .pc-term text.ok { fill: #4ADE80; }
+
+/* 两组卡片松开 / 收起用的弹簧曲线(2026-12-26 用户:「应该是比较有弹性的那种,松开收起」):冲过头一点再回来站稳 */
+.hero.sp { --pc-spring: linear(0.0, 0.053, 0.189, 0.374, 0.576, 0.77, 0.939, 1.072, 1.164, 1.216, 1.234, 1.223, 1.192, 1.15, 1.103, 1.057, 1.017, 0.985, 0.963, 0.95, 0.945, 0.948, 0.954, 0.964, 0.975, 0.986, 0.995, 1.003, 1.008, 1.012, 1.013, 1.012, 1); }
+
+/* —— 公众号封面:三张叠成一沓,碰一下散开 —— */
+/* 默认就要看得出前后(2026-12-25 用户:默认的层次感不好 —— 原来三张几乎叠在一起,后两张只露个角)。
+   2026-12-25 用户又说:后两张都从上面一级一级露出来「太愣了,后放的另一张应该放在中间那张的下方」——
+   现在最前一张在正中、最大最亮;一张从右上露出来,另一张从左下露出来,露的多少、歪的角度都不一样。不用投影,靠大小、明暗和露出来的那一条分出层次 */
+.pc-covers { position: absolute; inset: 0; display: block; }
+.pc-covers .cv {
+  position: absolute; left: 7%; bottom: 20%; width: 86%; aspect-ratio: 600 / 256;
+  overflow: hidden; border-radius: 9%/21%; corner-shape: squircle;
+  background: #222; transform-origin: 50% 50%;
+  transition: translate 0.8s var(--pc-spring), rotate 0.8s var(--pc-spring), scale 0.8s var(--pc-spring), filter 0.5s;
+}
+.pc-covers .cv::after { content: ''; position: absolute; inset: 0; border-radius: inherit; corner-shape: squircle; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24); pointer-events: none; }
+.hero.sp .pc-covers img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pc-covers .cv[data-pos="0"] { z-index: 3; rotate: -2deg; }
+.pc-covers .cv[data-pos="1"] { z-index: 2; translate: 8% -36%; scale: 0.9; rotate: 5deg; filter: brightness(0.74); }
+.pc-covers .cv[data-pos="2"] { z-index: 1; translate: -12% 27%; scale: 0.82; rotate: -4deg; filter: brightness(0.56); }
+/* 自己松一下(pieces.ts 每隔几秒打上 data-fan;2026-12-26 用户:不要翻卡的动效):后面两张各往外挪一点、亮一点,再合回去,顺序不变 */
+.pc-covers[data-fan] .cv[data-pos="0"] { rotate: -1deg; }
+.pc-covers[data-fan] .cv[data-pos="1"] { translate: 10% -44%; rotate: 7deg; filter: brightness(0.86); }
+.pc-covers[data-fan] .cv[data-pos="2"] { translate: -13% 40%; rotate: -6deg; filter: brightness(0.72); }
+/* 碰着:三张拉开,后面两张也亮起来,差不多都看得全 */
+/* 这一沓就在「查看作品」按钮底下:往上那张只多露一点(最高处和以前一样),拉开以后也不会盖到按钮 */
+.pc-covers[data-open] .cv[data-pos="0"] { rotate: -1deg; }
+.pc-covers[data-open] .cv[data-pos="1"] { translate: 11% -52%; scale: 0.94; rotate: 7deg; filter: none; }
+.pc-covers[data-open] .cv[data-pos="2"] { translate: -13% 56%; scale: 0.9; rotate: -5deg; filter: none; }
+
+/* —— AI 海报:两张错开叠着(2026-12-25 用户) —— */
+/* 图是作品图 ai-visual-2(1280 × 720)里的两屏,各裁 312 × 380 的海报部分:用背景图的大小和位置来裁,不用画布 */
+.pc-posters { position: absolute; inset: 0; display: block; }
+.pc-posters .ps {
+  position: absolute; width: 56%; aspect-ratio: 312 / 380;
+  border-radius: 13%/10.7%; corner-shape: squircle; overflow: hidden;
+  background: #1b1d2a url("/writing/assets/works/gallery/ai-visual-2-1280.webp") no-repeat;
+  background-size: 410.26% auto;
+  transition: translate 0.8s var(--pc-spring), rotate 0.8s var(--pc-spring), scale 0.8s var(--pc-spring), filter 0.5s;
+}
+.pc-posters .ps::after { content: ''; position: absolute; inset: 0; border-radius: inherit; corner-shape: squircle; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24); pointer-events: none; }
+.pc-posters .ps.a { background-position: 26.34% 47.06%; left: 4%; bottom: 3%; --r: -7deg; }
+.pc-posters .ps.b { background-position: 74.79% 47.06%; right: 4%; top: 3%; --r: 8deg; }
+/* 前面一张完整、亮;后面一张小一号、暗一档 */
+.pc-posters .ps[data-pos="0"] { z-index: 2; rotate: var(--r); }
+.pc-posters .ps[data-pos="1"] { z-index: 1; rotate: var(--r); scale: 0.92; filter: brightness(0.72); }
+.pc-posters[data-open] .ps.a { translate: -9% 4%; rotate: -11deg; }
+.pc-posters[data-open] .ps.b { translate: 9% -4%; rotate: 12deg; }
+.pc-posters[data-open] .ps[data-pos="1"] { scale: 0.96; filter: none; }
+/* 自己拉开一下(pieces.ts 每隔几秒打上 data-fan;2026-12-26 用户:不要翻卡的动效):两张各往外让一点再靠回来,前后不变 */
+.pc-posters[data-fan] .ps.a { translate: -6% 3%; rotate: -10deg; }
+.pc-posters[data-fan] .ps.b { translate: 6% -3%; rotate: 11deg; }
+
+/* —— 设计稿里的一个框:卡片是毛玻璃(2026-12-25 用户) —— */
+/* 毛玻璃:背后糊得很开(看不清是什么,只剩颜色和明暗),面上一层淡色,再盖一层很细的颗粒 —— 「毛」就在这层颗粒上 */
+.pc-frost {
+  position: absolute; display: block; overflow: hidden;
+  background: var(--fr-fill);
+  backdrop-filter: blur(14px) saturate(1.6); -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px var(--gl-line), inset 0 1px 0 0 color-mix(in srgb, var(--gl-hi) 55%, transparent);
+}
+.pc-frost::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.9 0.9 0.9 0 -0.95'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 120px 120px;
+  opacity: 0.3; mix-blend-mode: soft-light;
+}
+.pc-frame { position: relative; display: block; width: 100%; height: 100%; }
+.pc-frame .b1 { fill: var(--pc-on); }
+.pc-frame .b2 { fill: var(--pc-on); opacity: 0.3; transition: opacity 0.2s; }
+.pc-frame .bt { fill: var(--pc-on); }
+.pc-frame .sl { fill: none; stroke: var(--pc-sel); stroke-width: 1.5; }
+.pc-frame .hd { fill: #fff; stroke: var(--pc-sel); stroke-width: 1.5; }
+.pc-frame .bg { fill: var(--pc-sel); }
+.hero.sp .pc-frame .nm { font-family: inherit; font-size: 11px; fill: var(--pc-sel); }
+.hero.sp .pc-frame .sz { font-family: inherit; font-size: 10.5px; fill: #fff; font-weight: 500; }
+.pc-frame .cr { fill: #111; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; transition: opacity 0.2s; }
+/* 橙底上:Figma 那种蓝压在橙色上发灰,换成白的选框 */
+.v6:not([data-hero="plain"]) .hero.sp { --pc-sel: #fff; }
+.v6:not([data-hero="plain"]) .hero.sp .pc-frame .sz { fill: #FF6C28; }
+.v6:not([data-hero="plain"]) .hero.sp .pc-frame .hd { fill: #FF6C28; }
+
+/* 顶栏左上角:只有字的 logo,和页尾那个大字标是同一种写法(2026-12-25 用户:只需要一个字体 logo) */
+/* 左上角字标:五个字形拼的 TOREN(Wordmark.tsx),颜色跟顶栏文字走。
+   碰它:五个字形从左到右依次轻轻跳一下 */
+.v6-top.bar2 .v6-mark .wm { display: block; height: 20px; width: auto; overflow: visible; fill: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  .v6-top.bar2 .v6-mark:hover .wm path { animation: wm-hop 0.52s cubic-bezier(0.3, 0.7, 0.3, 1) calc(var(--i) * 45ms) both; }
+}
+@keyframes wm-hop { 0%, 100% { translate: 0 0; } 38% { translate: 0 -20px; } }
+
+@media (max-width: 720px) {
+  /* 手机上物件小,样张的小标注、曲线的读数收掉,只留图形 */
+  .pc-type .gl, .pc-type .rd { display: none; }
+}
+
+/* 素底时底边那段渐隐(hero.css,2026-12-23 用户定的)在这一版收短一点:下面一排物件现在是整件都在首屏里的,140 的渐隐会把它们下半截压暗 */
+.v6[data-hero="plain"] .hero.sp .hero-things {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 84px), transparent calc(100% - 4px));
+  mask-image: linear-gradient(#000 calc(100% - 84px), transparent calc(100% - 4px));
+}
+/* 2026-12-25 用户:首屏(波点那块头图区域)的背景要和页面背景不一样的黑。
+   深色下首屏是纯黑 #000(--hero-bg,hero.css),页面是 #131313 —— 首屏成了一块有边的色块,和橙底是一个道理:
+   底下那段渐隐就不要了(渐隐是给「首屏和页面同色、没有边」准备的),物件和网点到色块的边为止。浅色模式首屏还是和页面同一个白,渐隐照旧 */
+.v6[data-hero="plain"] .hero.sp { background: var(--hero-bg); }
+/* ↑ 2026-12-26 用户:「头部也是纯黑背景,但是底部渐变过渡」—— 深色下头图和页面都是纯黑,没有色块的边了,
+   所以深色也用回底边那段渐隐(原来这里把深色的渐隐关掉了):物件和网点往下淡进页面 */
+
+/* 顶栏右边那枚「橙 / 素」开关:和深浅色按钮一样大、同一条水平线(图标要和按钮里那个圆底叠在同一格,不然会掉到下一行) */
+.v6-top.bar2 .v6-swatch i { grid-area: 1 / 1; }
+/* 「环境光 + 装饰元素」开关(2026-12-25 用户):一枚小星星,和旁边两枚按钮同一种线条。默认是关的:星星是淡的,划着一道斜线;点开以后斜线收掉。
+   手机上也放这一枚(用户:手机上的环境色开关保持和电脑上一致,默认都关);规则在 feed.css */
+.v6-fx .sp { transition: opacity 0.25s; }
+.v6-fx .off { stroke-dasharray: 23; stroke-dashoffset: 23; transition: stroke-dashoffset 0.35s var(--ease); }
+html:not([data-fx="on"]) .v6-fx .sp { opacity: 0.4; }
+html:not([data-fx="on"]) .v6-fx .off { stroke-dashoffset: 0; }
+/* 很窄的手机上顶栏放不下五样东西:这枚开关是对比用的,先收起来 */
+/* 小屏顶栏(2026-12-25 用户:小屏时顶栏太拥挤):375 宽时字标 + 三个链接 + 两个图标按钮把一行占满了,字标和「作品」之间只剩 9px。
+   → 520 以下收起「首屏底色」那个开关(它只管首屏是橙是素,选过的会记住),链接之间收紧一点;字标右边空出 90 来宽,左一组、右一组分得开 */
+/* 同一天后来手机上又多了「环境光」那枚开关(右边变成三个链接 + 两枚图标):两枚图标按钮各收窄 4(44 → 40,点按范围还是 40×44),
+   字标和「作品」之间留 48 左右;再窄(≤ 350)链接之间再收一点 */
+@media (max-width: 520px) {
+  /* (2026-12-26:深浅色开关删了、三个 tab 挪到第二行以后,右边只剩两枚图标,「首屏底色」那枚不用再藏;用户:右上角应该有 2 个按钮) */
+  .v6-top.bar2 nav a { padding: 0 9px; }
+  .v6-top.bar2 .v6-theme { width: 40px; margin-left: 0; }
+  .v6-top.bar2 nav { margin-right: -12px; }
+}
+@media (max-width: 350px) { .v6-top.bar2 nav a { padding: 0 6px; } }
+
+/* —— 顶栏(2026-12-25,一天里改了几轮,最后定的):一直都是毛玻璃背景,可以叠在头图上 ——
+   用户原话:「顶栏改成一直都是毛玻璃背景吧 可以叠在banner上」。
+   之前几轮(都不要了):不压首屏、停在最顶上是一条实底 —— 白的 → 黑的 → 和页面同色。
+   - 毛玻璃就是 hero.css 那条 ::before:压一层抬亮一档的灰(--fill 78%)+ 模糊 12px。原来它只在往下滚以后才出来(--bar),现在从头到尾都在
+   - 首屏回到页面最顶上,从顶栏后面开始;物件转到顶栏后面会被糊掉
+   - 橙底首屏上:只模糊、不压灰(hero.css 原来就这么定的:压了会在橙色上出一条脏带),字是白的
+   还留着的:电脑上字标一开始大一点、往下滚缩小(--hp 从 0 到 1:顶栏 72 → 60、字标 24 → 20,HeroSpread.tsx 按滚动距离写)。手机上不放大 */
+/* 2026-12-25 用户:顶栏左边的字标太大了(照参考站放到过 64 高)→ 36 高、顶栏 96;
+   同一天又说「还是太大了,不精致」→ 24 高、顶栏 72。旁边的导航字是 16,字标只比它高半个字,收起来以后是 20 —— 大小只差一点,不抢 */
+.v6 { --top-h: 72px; }
+/* 2026-12-26 用户:「字标 logo 的尺寸还是别变了、导航栏高度也别变矮」→ 不再随滚动缩:顶栏一直 72 高、字标一直 24 高(手机 60 / 20)。
+   同一条:「顶栏的背景色太白、太亮」→ 深色下毛玻璃压的是页面自己的黑(#131313),不再是抬亮一档的灰(#212121);浅色不变。
+   「左右边距应该和中心区域宽度对齐」→ 所有宽度下,字标左边 = 内容左边,最右的图标 = 内容右边(原来只有窄屏对齐,宽屏贴着屏幕边 30) */
+.v6-top.bar2 { padding-block: calc(8px + (var(--top-h) - 60px) / 2); transition: color 0.25s;
+  padding-inline: max(clamp(24px, calc(16vw - 36px), 240px), calc((100vw - 960px) / 2)); }   /* = feed.css 的 --gut */
+.v6-top.bar2 .v6-mark .wm { height: 24px; }
+.v6-top.bar2.bar2::before { opacity: 1; }
+:root[data-theme="dark"] .v6-top.bar2.bar2::before { background: color-mix(in srgb, var(--bg) 72%, transparent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .v6-top.bar2.bar2::before { background: color-mix(in srgb, var(--bg) 72%, transparent); } }
+/* 2026-12-25 用户:头图的上沿不要顶到顶栏的最上面,稍微在顶栏背景的中下。
+   头图从顶栏高度的六成处开始(电脑 72 × 0.6 ≈ 43,手机 60 × 0.6 = 36):顶栏上面一截压的是页面,下面一截压在头图上,
+   头图的上沿藏在毛玻璃后面,是糊掉的一道,不是一条硬线 */
+/* 2026-12-26 用户(看了橙底的截图):「卡在一半不能啊,得铺满,或者避开」→ 铺满:头图回到页面最顶上,整条顶栏都压在头图上(取代上面「从六成处开始」) */
+/* 同一天用户看了铺满的橙底:「顶部改成一样的覆盖,我觉得不好,它应该颜色会有明显的差别」→ 改成避开:头图从顶栏下面开始,
+   顶栏压的是页面色(毛玻璃),和头图是两块明显不同的颜色。别再让头图钻到顶栏后面当它的底 */
+/* 2026-12-26 晚些时候用户又定:「头图 banner 位置就到顶部、被顶栏遮住没关系」—— 头图从页面最顶上开始,顶栏(自己的深色毛玻璃)盖在它上面;
+   不再让开顶栏的高度。顶栏的颜色不跟头图走,所以两者还是分得开 */
+.v6-top.bar2 ~ .hero.sp { margin-top: 0; }
+.v6:not([data-hero="plain"]) .v6-top.bar2:not([data-past]) { --ink: inherit; --ink-2: inherit; color: var(--ink); }
+/* 橙底时顶栏的字原来是白的(hero.css:整条顶栏都压在橙色上)。现在字那一行大半压在页面上,浅色模式下白字就看不见了 → 字色跟页面走 */
+/* (头图铺满以后顶栏整条在橙色上,字回到 hero.css 定的白色;这条「字色跟页面走」不要了) */
+@media (max-width: 720px) {
+  .v6 { --top-h: 60px; }
+  .v6-top.bar2 .v6-mark .wm { height: 20px; }
+}
+
+/* —— 手机顶栏分两行(2026-12-26 用户:右边 6 个太密集,照参考站把三个 tab 放到字标下面;「要考虑往上滑了之后怎么再展开」)——
+   第一行:字标 + 右边的图标;第二行:作品 / 关于 / 联系,左边和字标对齐。
+   往下看(页面往上滑)时第二行收起,顶栏只剩第一行;手指往回一拉(页面往下滑)就再展开,回到页面顶上也是展开的。
+   方向由 HeroSpread.tsx 写在 data-hide 上 */
+/* ↑ 两行的做法撤了(2026-12-26 用户在手机上看后:「手机端这三个就放在右边吧,手机端右上角 2 个功能不要了」):
+   回到一行 —— 左边字标,右边 作品 / 关于 / 联系;底色开关和环境光开关在手机上不显示(底色用默认,环境光默认关)。
+   HeroSpread.tsx 还会写 data-hide,这里不再用它 */
+@media (max-width: 720px) {
+  .v6-top.bar2 nav button { display: none; }
+  .v6-top.bar2 nav a { padding: 0 12px; }
+  .v6-top.bar2 nav { margin-right: -12px; }
+}
+
+/* 橙底时顶栏也照常压页面色(头图不在它后面了);滚动时橙色从毛玻璃后面过,是深一档的颜色,和头图分得开 */
+.v6:not([data-hero="plain"]) .v6-top.bar2.bar2:not([data-past])::before { background: color-mix(in srgb, var(--bg) 80%, transparent); }
+
+/* 小件:3D 图标(pieces.ts 的 icon) */
+.hero.sp .pc-icon { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+/* 像素混搭字(pieces.ts 的 pixel):每个字母以自己的格子中心缩放 */
+.hero.sp .pc-pixel { display: block; width: 100%; height: 100%; overflow: visible; }
+.hero.sp .pc-pixel path { transform-box: fill-box; transform-origin: center; fill-rule: nonzero; }
+/* 手机:圈拉高到顶栏下面以后,底下一排离底边更近,84 的渐隐会把它们压暗一大半 → 渐隐收到最下面 36 */
+@media (max-width: 720px) {
+  .v6[data-hero="plain"] .hero.sp :is(.hero-things, .hero-dots) {
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 36px), transparent calc(100% - 2px));
+    mask-image: linear-gradient(#000 calc(100% - 36px), transparent calc(100% - 2px));
+  }
+}
+/* 顶栏的背景模糊收轻(2026-12-26 用户:「背景模糊是不是太重了」—— 头图顶上一排物件压在顶栏下面,12 的模糊把它们糊成一团团色块):
+   模糊 12 → 6,能看出后面是什么;深色下压的页面色 72% → 60% → 38%(用户在手机上看:还是太重、看不出后面的东西) */
+.v6-top.bar2.bar2::before { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+:root[data-theme="dark"] .v6-top.bar2.bar2::before { background: color-mix(in srgb, var(--bg) 38%, transparent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .v6-top.bar2.bar2::before { background: color-mix(in srgb, var(--bg) 38%, transparent); } }
+/* 顶栏三项:默认灰,高亮白(2026-12-26 用户)。高亮 = 鼠标移上去,或者页面正看到那一段(HeroSpread.tsx 写的 data-at)。原来是默认白、移上去变灰 */
+.v6-top.bar2 nav a { color: var(--ink-2); }
+.v6-top.bar2 nav a:focus-visible,
+.v6-top.bar2[data-at="work"] nav a:nth-of-type(2),
+.v6-top.bar2[data-at="about"] nav a:nth-of-type(1) { color: var(--ink); }
+@media (hover: hover) { .v6-top.bar2 nav a:hover { color: var(--ink); } }
+@media (hover: none) { .v6-top.bar2 nav a:hover { color: var(--ink-2); } .v6-top.bar2[data-at="work"] nav a:nth-of-type(2):hover, .v6-top.bar2[data-at="about"] nav a:nth-of-type(1):hover { color: var(--ink); } }
+/* 橙底、还在头图上时:灰字在橙色上看不清,用半透明白 */
+.v6:not([data-hero="plain"]) .v6-top.bar2:not([data-past]) nav a { color: color-mix(in srgb, currentColor 0%, rgba(255, 255, 255, 0.72)); }
+.v6:not([data-hero="plain"]) .v6-top.bar2:not([data-past]) nav a:hover { color: #fff; }
+/* 顶栏字标再小一档:20 → 16(2026-12-26 用户:「要不要更小一点」;之前已经从 24 降过一次)。电脑手机一样 */
+.v6-top.bar2.bar2 .v6-mark .wm { height: 16px; }
+/* 2026-12-26 用户:首屏的底要和页面不一样、不一定是纯色。试过一层蓝 / 紫 / 青的冷色光晕慢慢漂 → 用户:「不好看啊」,已删。别再做彩色光晕 */
+/* 接着试了「深灰渐变」(中间一块略亮的深灰、四周回到纯黑)→ 用户:「也不好看」,也删了。首屏现在还是纯黑 + 波点 */
+/* 第三种:细颗粒噪点纹理 → 用户:「不好看」,也删了。三种叠在首屏底上的做法(彩色光晕 / 深灰渐变 / 颗粒)都被否,首屏保持纯黑 + 波点 */

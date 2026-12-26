@@ -280,25 +280,19 @@ export function Ambient() {
     const offs: (() => void)[] = [];
     document.querySelectorAll<HTMLElement>('.work').forEach((w) => {
       if (w.querySelector('.wall')) { w.style.setProperty('--amb', 'hsl(246 62% 56%)'); return; }
-      const set = () => {
-        const img = w.querySelector<HTMLImageElement>('.car-slide.on img') ?? w.querySelector<HTMLImageElement>('.car-slide img');
-        if (!img) return;
-        const go = () => { const c = tone(img); if (c) w.style.setProperty('--amb', c); };
-        if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
-      };
-      set();
-      const track = w.querySelector('.car-track');
-      if (!track) return;
-      const mo = new MutationObserver(set);
-      mo.observe(track, { attributes: true, attributeFilter: ['class'], subtree: true });
-      offs.push(() => mo.disconnect());
+      /* 颜色跟第一张封面走(原来轮播时跟当前翻到的那张) */
+      const img = w.querySelector<HTMLImageElement>('.cov-item img');
+      if (!img) return;
+      const go = () => { const c = tone(img); if (c) w.style.setProperty('--amb', c); };
+      if (img.complete && img.naturalWidth) go();
+      else { img.addEventListener('load', go, { once: true }); offs.push(() => img.removeEventListener('load', go)); }
     });
     /* 滚进屏幕才亮(之后一直亮着);滚动时光比内容走得慢一点 */
     const works = [...document.querySelectorAll<HTMLElement>('.work')];
     /* 看的是封面,不是整个作品(2026-12-24 用户:滑到这儿才亮的感觉没了):之前作品的标题一进屏幕就点亮,
        等封面滑上来时光早就亮完了。现在等封面自己露出屏幕下沿三成高度以后才开始亮 */
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) e.target.closest('.work')?.classList.add('lit'); }), { rootMargin: '0px 0px -30% 0px' });
-    works.forEach((w) => { const c = w.querySelector('.wall, .car, .work-single'); if (c) io.observe(c); });
+    works.forEach((w) => { const c = w.querySelector('.wall, .cov-first, .work-single'); if (c) io.observe(c); });
     let raf = 0;
     const tick = () => {
       raf = 0;
@@ -308,7 +302,7 @@ export function Ambient() {
         if (r.bottom < -200 || r.top > vh + 200) return;
         w.style.setProperty('--ay', (((r.top + r.height / 2) - vh / 2) * -0.14).toFixed(1));
         /* 光只围着封面那张图(2026-12-24 用户:不是左右通到屏幕两边的一条,只在封面附近):把封面在作品里的位置和大小量出来给样式用 */
-        const c = w.querySelector<HTMLElement>('.wall, .car-slide.on, .work-single')?.getBoundingClientRect();
+        const c = w.querySelector<HTMLElement>('.wall, .cov-first, .work-single')?.getBoundingClientRect();   // 封面列表:光垫在先露出来的那两张后面
         if (c && c.width) {
           w.style.setProperty('--cy', `${(c.top + c.height / 2 - r.top).toFixed(0)}px`);
           w.style.setProperty('--cw', `${c.width.toFixed(0)}px`);

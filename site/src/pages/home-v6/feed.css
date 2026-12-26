@@ -12,7 +12,7 @@
   --col: var(--slide);   /* 文字和图左边对齐、同宽(2026-12-23 用户最后定的;之前是从圆角弯完的地方开始,缩进 0.65 个圆角) */
   display: flex; flex-direction: column;
   /* 首屏→三栏、三栏→作品、作品→作品、最后一个作品→页尾,全是同一个间距 --gap(2026-12-23 用户:这几个高度要一致) */
-  --gap: clamp(72px, 12vw, 160px);
+  --gap: var(--s4);   /* 144(手机 80):参考站大段之间的间距(原来 160 / 72) */
   gap: var(--gap);
   padding: var(--gap) 0;
   overflow-x: clip;
@@ -25,26 +25,46 @@
   grid-template-columns: 1fr 1fr max-content; column-gap: 96px;   /* 线两边各 48(试过各 16、24、32,用户都嫌横向挤) */
   /* 横排时三栏比图宽一圈(最宽 1000),栏里松一点(2026-12-23 用户);上下排时(≤820)和图同宽 */
   width: var(--wide); margin: 0 auto;
-  font-size: 16px; line-height: 1.54; letter-spacing: -0.01em; color: var(--ink-2);   /* 小字照 OpenAI LifeVal 文章页实测:正文 16 / 1.54 / -0.01em;日期 14 / 1.4 / 500(2026-12-23 用户) */
+  /* 正文 16 / 1.5 / -0.01em,和栏名同色(见下面 2026-12-26 那段) */
+  font-size: var(--fs-ui); line-height: 1.5; letter-spacing: -0.01em; color: var(--ink-2);
 }
 .facts > div { position: relative; }
 .facts > div + div::before { content: ''; position: absolute; left: -48px; top: 0; bottom: 0; border-left: 1px solid var(--line); }
-.facts b { display: block; margin-bottom: 8px; font-weight: 500; color: var(--ink); }
+/* 2026-12-26 用户:「字号我让你参考 config.figma.com,你现在是这样吗?起码我看简介三块就不这样啊」(附的是它 Why attend 那一组的截图)。
+   参考站那一组实测 —— 电脑:标题 44 / 1.15 / -0.03em / 400,下面 8 接正文 16 / 1.35 / -0.01em,正文和标题同一个白,没有灰;
+   手机:标题 36,正文还是 16。大字和小字差得很开,层级是靠这个出来的。
+   这三栏原来:栏名 16、正文 16、正文是灰的 —— 字号阶梯用了,层级没用上,栏名和正文一样大。现在照它:
+   · 栏名是标题:和作品标题同一档(--fs-h2:电脑 44,手机 24 —— 手机这一档是用户 12-24 定的,参考站是 36)
+   · 正文、项目名、年份都和标题同色(原来整栏是灰的,2026-12-23 用户:左右的文字用一个颜色 —— 现在还是一个颜色,只是不灰了)
+   · 标题到正文 12(--s1),和作品标题到它的简介一样 */
+/* 2026-12-26 同一天用户看过上面那版后:「三栏改回来:栏名和正文都是 16,正文还是灰的」→ 改回。上面那段留作记录,别再把栏名放大 */
+.facts h2 { margin: 0 0 var(--s1); font: inherit; letter-spacing: inherit; color: var(--ink); }
 /* 两端对齐:中英文混排时英文单词整个换行,右边会参差不齐(手机上很明显,2026-12-23 用户),两端对齐后每行右边都到头,最后一行除外 */
 .facts p { margin: 0; text-align: justify; }
 .facts ul { margin: 0; padding: 0; list-style: none; }
 .facts li { display: flex; justify-content: space-between; gap: 32px; }
 /* 项目名不要下划线(2026-12-23 用户);悬停时变淡一点表示能点 */
-/* 项目名默认和左边两段正文、右边年份一样是灰的,悬停才变深(2026-12-23 用户) */
+/* 项目名和左边两段正文、右边年份一个颜色(2026-12-23 用户);悬停时退成灰的(原来整栏是灰的、悬停变深,12-26 正文改成和标题同色后反过来) */
 .facts li a { color: inherit; transition: color 0.2s; }
 .facts li a:hover { color: var(--ink); }
 .facts li time { flex: none; font-variant-numeric: tabular-nums; }
 /* 三栏和第一条作品之间不用作品间那么大的间距 */
 /* 三栏到第一个作品的间距 = 作品和作品之间的间距(原来特意收小了 35%,用户 2026-12-23:要多一点) */
-.work { scroll-margin-top: 48px; }
+/* 锚点的偏移统一写在 html 上(hero.css 的 scroll-padding-top),这里不再各写各的 */
+/* 821 ~ 1199:三栏一行排不开(中间一栏会窄到 115 ~ 230px,两端对齐拉出大空隙,右边「项目」反而比正文宽)
+   → 上面两栏文字;「项目」另起一行、分两列(2026-12-25 第二轮评审;同日用户看过:这个宽度断点适配不错,保留) */
+@media (min-width: 821px) and (max-width: 1199px) {
+  /* 2026-12-25 用户:「横长分割线上下的间距要一样」。这条横线(两栏文字 ↔ 项目)原来上下各 40,下面那条(三栏 ↔ 第一个作品)上下各一个 --gap ——
+     两条一样的线、两种间距。现在这条也是上下各一个 --gap,颜色也和下面那条一样:页面上横的长分割线只有一种,上面、下面都是同一个间距 */
+  .facts { grid-template-columns: 1fr 1fr; row-gap: var(--gap); }
+  .facts > div:nth-child(3) { grid-column: 1 / -1; padding-top: var(--gap); border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+  .facts > div:nth-child(3)::before { display: none; }
+  .facts > div:nth-child(3) ul { columns: 2; column-gap: 96px; }
+  .facts li { break-inside: avoid; }
+}
 @media (max-width: 820px) {
   .feed { --wide: var(--slide); }
-  .facts { grid-template-columns: 1fr; gap: 28px; }
+  .facts { grid-template-columns: 1fr; gap: 48px; }   /* 2026-12-26 用户:竖排时三组之间拉大一点 → 48(原来 32;组内栏名到正文是 12,差四倍,三组才分得开) */
   .facts > div + div::before { display: none; }
 }
 .work { display: flex; flex-direction: column; align-items: center; }
@@ -63,27 +83,36 @@
 /* 作品内左对齐。试过全部居中,用户否了(2026-12-23) */
 .work-head { box-sizing: border-box; width: var(--col); text-align: left; }
 /* 日期灰色(试过和标题同色,用户改回);简介和标题同色 */
-.work-head time { display: block; margin-bottom: 12px; font-size: 16px; line-height: 1.4; font-weight: 400; color: var(--ink-2); }   /* 和简介一样:电脑 16 / 手机 14(试过 18 / 16,用户改回) */   /* 试过斜体,用户改回正体 */
+.work-head time { display: block; margin-bottom: var(--ha); font-size: var(--fs-ui); line-height: 1.25; font-weight: 400; letter-spacing: -0.02em; color: var(--ink-2); }   /* 和简介一样:电脑 16 / 手机 14(试过 18 / 16,用户改回) */   /* 试过斜体,用户改回正体 */
 .work-head h2 {
   margin: 0;
-  font-size: clamp(26px, 3vw, 36px); line-height: 1.2; font-weight: 400; letter-spacing: -0.02em;   /* 不加粗、字号更大(2026-12-23 用户) */   /* 原来最大 44,太大(2026-12-23 用户) */
+  font-size: var(--fs-h2); line-height: 1.15; font-weight: 400; letter-spacing: -0.03em;   /* 44 / 1.15 / -0.03em:参考站的二级标题(2026-12-25;原来 26 ~ 36) */   /* 不加粗、字号更大(2026-12-23 用户) */   /* 原来最大 44,太大(2026-12-23 用户) */
 }
+/* 简介在标题下面,两行以内(2026-12-25 用户;短简介在 works.ts 的 brief)。
+   标题上面(日期 → 标题)的间距比下面(标题 → 简介)大(2026-12-25 用户:先说两个间距要一致、用小的那个,随后改成「标题上方间距大于下方间距」):
+   标题和它的简介是一组,靠得近;日期在上面隔开一点。--ha 上、--hb 下,手机上一起收小 */
+/* 2026-12-26 用户:「小标题与上下的间距保持一致,都改为上面这个间距」→ 上下都是 24(手机 16);取代上面「上大于下」那条 */
+.work-head { --ha: var(--s2); --hb: var(--s2); }
 .work-sum {
-  /* 左边贴齐图;行宽最多 616(约 41 个汉字一行,和 LifeVal 的正文栏一样),宽屏上右边留空,窄屏上跟着图一起变窄 */
-  box-sizing: border-box; width: var(--col); margin: var(--wt) 0 0; padding-right: max(0px, calc(var(--col) - 616px));
-  font-size: 16px; line-height: 1.54; letter-spacing: -0.01em; color: var(--ink); text-align: justify;
+  /* 行宽最多 616(约 39 个汉字一行,和 LifeVal 的正文栏一样),宽屏上右边留空,窄屏上跟着图一起变窄 */
+  max-width: 616px; margin: var(--hb) 0 0;
+  font-size: var(--fs-ui); line-height: 1.5;   /* 行高、字重见文件末尾的「正文」那一条 */ letter-spacing: -0.01em; color: var(--ink); text-align: justify;
+}
+
+/* 手机上简介换成更短的一版(works.ts 的 briefS):电脑那版在手机上要排 4 行 */
+.work-sum .sum-s { display: none; }
+@media (max-width: 720px) {
+  .work-sum:has(.sum-s) .sum-l { display: none; }
+  .work-sum .sum-s { display: inline; }
 }
 
 /* 作品内部收紧(标题组→图 20–28,图→简介 12–16),和作品之间的大间距拉开差距,简介才看得出是属于上面这张图的(2026-12-23 用户) */
 /* --wg:图上面和图下面是同一个间距(2026-12-23 用户:图片的上下间距要一样) */
-.work { --wg: clamp(32px, 4vw, 48px); --wt: calc(var(--wg) * 4 / 3); }   /* --wt:封面上方和下方用同一个间距(电脑 64,2026-12-24 用户:统一);有没有轮播圆点都一样 */
+.work { --wg: var(--s3); --wt: var(--s3); }   /* 2026-12-25:文字 → 图 48(手机 32),阶梯上的第三档(原来电脑 64) */   /* --wt:封面上方和下方用同一个间距(电脑 64,2026-12-24 用户:统一);有没有轮播圆点都一样 */
 /*   /* 不能再小:轮播的圆点要夹在图和简介中间,再小就挤了 */
 /* 标题到封面单独再拉开一些(2026-12-23 用户:封面上方的间距再拉一点),比图下面那几个间距大一档 */
-.work-single, .car { margin-top: var(--wt); }
+.work-single, .cov { margin-top: var(--wt); }
 .work-single { width: var(--slide); }
-/* 轮播下面有一排翻页圆点(点击区高 36,圆点本身只有 10),它下面的简介不再另加间距,不然离图太远 */
-/* 有进度圆点时,简介上方的间距由圆点那一行留;只有一张图、没有圆点的作品,简介自己留(不然会贴在图片底下。2026-12-23 用户) */
-.car:has(.car-dots) + .work-sum { margin-top: 0; }
 /* 封面墙和其它作品的图一样宽(2026-12-23 用户:中间宽度要一样) */
 /* 深色模式下封面墙的底也用很深的 #0A0B0F(和浅色模式一样),比页面底色深(2026-12-23 用户;之前是比页面浅一层的灰) */
 
@@ -197,87 +226,73 @@
 
 .wall-pill svg { flex: none; width: max(14px, 2cqw); height: max(14px, 2cqw); }
 
-/* —— 多图:左右滑动,左右边缘渐隐 —— */
-.car { position: relative; width: 100%; }
-.car-track {
-  display: flex; gap: clamp(12px, 1.6vw, 20px);
-  padding: 0 calc((100% - var(--slide)) / 2);
-  overflow-x: auto; overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  cursor: grab;
-  outline: none;
-  /* 两边渐隐只盖中间那张图以外的地方:渐隐宽度 = 图到屏幕边的那段空当(最多 64;原来 180,用户:过渡宽度太多了),窄屏上空当很小,渐隐也就很窄,
-     不会压到中间这张图上(原来按屏宽 12% 算,窄屏会盖住图的两边,2026-12-23 用户) */
-  /* 2026-12-23 用户:过渡不够自然 → 不用一条直线的渐变(起点、终点都有一道看得出的折线),改成两头缓、中间快的曲线,宽度放到最多 120 */
-  --fade: min(120px, max(0px, calc((100% - var(--slide)) / 2 - 8px)));
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0,0,0,0.06) calc(var(--fade) * 0.2), rgba(0,0,0,0.26) calc(var(--fade) * 0.42), rgba(0,0,0,0.62) calc(var(--fade) * 0.66), rgba(0,0,0,0.9) calc(var(--fade) * 0.86), #000 var(--fade), #000 calc(100% - var(--fade)), rgba(0,0,0,0.9) calc(100% - var(--fade) * 0.86), rgba(0,0,0,0.62) calc(100% - var(--fade) * 0.66), rgba(0,0,0,0.26) calc(100% - var(--fade) * 0.42), rgba(0,0,0,0.06) calc(100% - var(--fade) * 0.2), transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, rgba(0,0,0,0.06) calc(var(--fade) * 0.2), rgba(0,0,0,0.26) calc(var(--fade) * 0.42), rgba(0,0,0,0.62) calc(var(--fade) * 0.66), rgba(0,0,0,0.9) calc(var(--fade) * 0.86), #000 var(--fade), #000 calc(100% - var(--fade)), rgba(0,0,0,0.9) calc(100% - var(--fade) * 0.86), rgba(0,0,0,0.62) calc(100% - var(--fade) * 0.66), rgba(0,0,0,0.26) calc(100% - var(--fade) * 0.42), rgba(0,0,0,0.06) calc(100% - var(--fade) * 0.2), transparent 100%);
-}
-.car-track::-webkit-scrollbar { display: none; }
-.car-track.dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
-.car-track:focus-visible .car-slide.on { outline: 2px solid var(--ink); outline-offset: 4px; }
-.car-slide {
-  flex: none; width: var(--slide); aspect-ratio: 16 / 9; margin: 0;
-  border-radius: var(--rad); corner-shape: squircle;
+/* —— 多图:封面列表(2026-12-25 用户:「手机上直接展示最多 2 个、上下按顺序排,然后加个展开小按钮」)——
+   一套规则,手机和电脑只差列数:
+   · 手机:一列,上下排;先露两张
+   · 电脑(≥ 900):两列,左右并排;先露的两张正好是一行。展开以后其余的按两列往下接
+   · 只有一张的(或者落单的最后一张)占满整行,和以前一样大
+   · 其余的收在 .cov-more 里:高度 0 → 自己的高度(网格行 0fr → 1fr),图一张一张淡进来
+   · 图和图之间的空当 --cg 沿用原来轮播里图和图的空当(手机 12,电脑 20),横竖一样
+   · 圆角跟着每张图自己的宽度算(--cov),比例和大图一样(0.084),不是都用大图那个 80 —— 小图用 80 就成了椭圆 */
+.cov { --cg: clamp(12px, 1.6vw, 20px); --cov: var(--slide); width: var(--slide); }
+.cov-grid { display: grid; grid-template-columns: 1fr; gap: var(--cg); }
+.cov-item {
+  margin: 0; aspect-ratio: 16 / 9;
+  border-radius: clamp(32px, calc(var(--cov) * 0.084), 80px); corner-shape: squircle;
   background: var(--fill);
   overflow: hidden;
-  scroll-snap-align: center;
-  opacity: 0.55; scale: 0.97;
-  transition: opacity 0.4s ease, scale 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.car-slide.on { opacity: 1; scale: 1; }
-.car-slide:not(.on) { cursor: pointer; }
-.car-slide img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
-
-/* 翻页条:每格够高好点;当前那格拉长,里面一条进度 8 秒走完 */
-/* 没选中的是圆点(10×10),当前这一页拉成一条 10 高的短横条、里面走 8 秒进度(2026-12-23 用户:高一点,默认还是圆的)。
-   按钮本身比圆点大一圈(22×36),好点 */
-/* 图 → 半个 --wg → 圆点 → 一个 --wg → 简介(2026-12-23 用户:圆点到简介 = 日期到图;圆点到图是它的一半)。
-   圆点的点击区高 36、圆点本身 6(2026-12-23 用户:还得再缩小,原来是 10),上下各有 15 的空,用负边距扣掉 */
-.car-dots { display: flex; justify-content: center; gap: 0; margin: calc(var(--wt) / 2 - 18px) 0 calc(var(--wt) / 2 - 18px); }   /* 圆点上下间距一样,简介往上挪(2026-12-23 用户;原来下面是上面的两倍) */
-.car-dots button {
-  width: 16px; height: 36px; padding: 0 5px; box-sizing: border-box; border: 0; background: none; cursor: pointer;
-  display: grid; place-items: center;
-  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-  -webkit-tap-highlight-color: transparent;
+.cov-item img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+/* 两列从 900 宽开始,不是从 721:再窄的话内容栏只有六百来宽,分成两列每张不到 300,比手机上的一张(327)还小 */
+@media (min-width: 900px) {
+  .cov { --cov: calc((var(--slide) - var(--cg)) / 2); }
+  .cov-grid { grid-template-columns: 1fr 1fr; }
+  .cov-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; --cov: var(--slide); }
+  /* 2026-12-26 用户:「电脑上封面默认展示完整、不要展开收起」→ 两列时全部摊开,没有按钮;展开 / 收起只在一列(手机)时有 */
+  .cov .cov-more { grid-template-rows: 1fr; transition: none; }
+  .cov .cov-more .cov-item { opacity: 1; translate: none; transition: none; }
+  .cov .cov-btn { display: none; }
 }
-.car-dots button.on { width: 38px; }
-/* 圆点 / 轨道是 Liquid Glass:一层很淡的半透明玻璃体 + 上缘高光 + 下缘一点暗边 + 背后模糊,不加投影(2026-12-23 用户) */
-.car-dots span {
-  display: block; width: 100%; height: 6px; border-radius: 3px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 20%, transparent), color-mix(in srgb, var(--ink) 9%, transparent));
-  backdrop-filter: blur(8px) saturate(1.6); -webkit-backdrop-filter: blur(8px) saturate(1.6);
-  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.55), inset 0 -0.5px 0.5px color-mix(in srgb, var(--ink) 18%, transparent);
-  overflow: hidden;
-  transition: filter 0.2s;
+.cov-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.6s var(--ease); }
+.cov.open .cov-more { grid-template-rows: 1fr; }
+.cov-more > div { min-height: 0; overflow: hidden; }
+.cov-more .cov-grid { padding-top: var(--cg); }
+.cov-more .cov-item { opacity: 0; translate: 0 24px; transition: opacity 0.3s ease, translate 0.3s ease; }
+.cov.open .cov-more .cov-item {
+  opacity: 1; translate: none;
+  transition: opacity 0.6s ease calc(var(--i) * 70ms + 80ms), translate 0.8s var(--ease) calc(var(--i) * 70ms + 80ms);
 }
-.car-dots button:hover span { filter: brightness(0.86); }
-/* 进度:一颗和轨道同高的圆头胶囊从左边滑进来(用位移,不用横向拉伸 —— 拉伸会把圆头压扁,2026-12-23 用户:不够圆)。
-   一开始就露出一整颗圆点,走完正好填满 */
-.car-dots i {
-  display: block; width: 100%; height: 100%; border-radius: 3px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 82%, #fff), var(--ink) 60%);
-  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.4);
-  animation: car-fill 8s linear both paused;
+/* 展开按钮:小的,和首屏「查看作品」是同一种胶囊(Liquid Glass,不加投影),居中放在图下面。
+   图 → 按钮是半个 --wt(原来轮播圆点的位置);按钮是这个作品的最后一样东西,下面不留边 */
+.cov-btn {
+  display: flex; align-items: center; gap: 4px;
+  margin: calc(var(--wt) / 2) auto 0; padding: 12px 16px 12px 20px;   /* 2026-12-26 用户:四边的内边距增加(原来 8 / 12 / 8 / 16) */
+  border: 0; border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 9%, transparent), color-mix(in srgb, var(--ink) 4%, transparent) 55%, color-mix(in srgb, var(--ink) 7%, transparent));
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.5), inset 0 -1px 0.5px rgba(255, 255, 255, 0.15), inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent);
+  font: inherit; font-size: var(--fs-ui); line-height: 20px; font-weight: 400; letter-spacing: -0.02em; color: var(--ink);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s, scale 0.2s var(--ease);
 }
-.car.live .car-dots i { animation-play-state: running; }
-@media (hover: hover) { .car.live:has(.car-track:hover) .car-dots i { animation-play-state: paused; } }
-.car:has(.car-track.dragging) .car-dots i { animation-play-state: paused; }
-@keyframes car-fill { from { transform: translateX(calc(-100% + 6px)); } to { transform: translateX(0); } }
+.cov-btn:hover { background-color: color-mix(in srgb, var(--ink) 6%, transparent); }
+.cov-btn:active { scale: 0.96; }
+.cov-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.cov-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: rotate 0.5s var(--ease); }
+.cov.open .cov-btn svg { rotate: 180deg; }
+@media (prefers-reduced-motion: reduce) {
+  .cov-more, .cov-more .cov-item, .cov.open .cov-more .cov-item, .cov-btn svg { transition: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .wall-card { animation: none; }
-  .car-slide { transition: none; }
   /* 减少动态效果:不自动翻页,当前格直接是满的 */
-  .car-dots i { animation: none; }
 }
 
 /* 字号规则(2026-12-23 用户):固定字号的字,电脑比手机大 2。正文、日期 16 / 14;作品标题是跟屏宽走的(电脑 26 ~ 36,手机 22) */
 @media (max-width: 720px) {
   /* 小字手机和电脑一样大,都是 16(2026-12-24 用户:去掉「电脑比手机大 2 号」的规则) */
-  .work-head time { margin-bottom: 8px; }
-  .work-head h2 { font-size: 24px; }   /* 大字随屏幕缩、小字两端都是 16:试过全部和电脑一样,手机上太满,改回(2026-12-24 用户) */
+  .work-head { --ha: 24px; --hb: 24px; }   /* 2026-12-26 用户:手机上这三段(日期 / 标题 / 简介)看着挤 → 和电脑一样 24(原来 16) */
+  .work-head h2 { font-size: 24px; letter-spacing: -0.02em; line-height: 1.2; }   /* 大字随屏幕缩、小字两端都是 16:试过全部和电脑一样,手机上太满,改回(2026-12-24 用户) */
 
   /* 封面墙:手机上中间那格只有七十来像素宽,名字胶囊(字不能再小)比它宽,会压到左右两张封面上(2026-12-23 用户)。
      试过只把中间一行的封面往两边推开,用户:不能破坏网格本身的结构。
@@ -287,7 +302,7 @@
   .wall-pill svg { width: 12px; height: 12px; }
   /* 手机上两边的空当只有二十来像素,下一张图只露出一条边;再叠上边缘渐隐,这条边就糊成一小点,不精致(2026-12-23 用户)。
      试过把图的间隔拉大、让下一张完全在屏幕外,用户:不能把间距改大。→ 间隔不动,手机上去掉边缘渐隐,露出来的那条边是清楚的 */
-  .car-track { -webkit-mask-image: none; mask-image: none; }
+  /* (手机上原来在这里单独关掉两边的渐隐;现在所有宽度都没有了) */
 }
 
 /* —— 每个作品的背景装饰(见 Deco.tsx)—— */
@@ -342,16 +357,15 @@
 .deco-it { animation: deco-bob var(--bt, 5s) ease-in-out var(--bd, 0s) infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .deco-it { animation: none; } }
 
-/* 摆在轮播图旁边的装饰:翻到第二张以后,那块留白里是上一张图露出来的边,装饰会从半透明的图后面透出来,所以淡出让开 */
-.work:has(.car-dots button:first-child:not(.on)) .deco-side { --o: 0; }
-
 /* 贴屏幕边缘、略微出血的装饰:位置从屏幕边缘算,不从内容算;出血的部分裁掉,不把页面撑宽 */
 .deco { overflow-x: clip; }
 .deco-el { left: calc(var(--slide) * var(--w) * var(--b)); }
 .deco-er { left: calc(100% - var(--slide) * var(--w) * var(--b)); }
 
 /* 所有封面图加一圈很细、很淡的边(2026-12-23 用户):深色封面在黑底上才有边界。用 outline 画在图片上面、往里收 1px,不占位置 */
-.wall, .car-slide { outline: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); outline-offset: -1px; }
+/* 2026-12-25:页面有一阵是纯黑,黑底的封面和页面融在一起(用户指出的),那时把这圈边在深色下提到过 22%。
+   随后用户把页面退回 #131313 —— 黑底封面是页面上更深的一块,自己就分得开,边回到原来的 12%(很细、很淡) */
+.wall, .cov-item { outline: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); outline-offset: -1px; }
 
 /* 环境色:作品背后一片跟着图走的光(--amb 由 Deco.tsx 的 Ambient 从当前那张图里取),只在深色模式下有。
    不是贴在背景上的一块死颜色(2026-12-23 用户):
@@ -395,3 +409,25 @@
 /* 只在深色模式下有(2026-12-23 用户);浅色页面保持干净的白 */
 :root[data-theme="light"] .work::after { display: none; }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .work::after { display: none; } }
+
+/* —— 2026-12-25 全页评审后补的 —— */
+/* 墙里的小封面:圆角是继承来的,但「平滑」那个属性不继承,所以之前看到的其实是普通圆角 */
+.wall-card img { corner-shape: inherit; }
+/* 行首的前引号 / 前括号左半边是空的,看着像这一行缩进了半个字:收掉 */
+.facts p, .work-sum { text-spacing-trim: trim-start; }
+
+/* —— 开关:环境光 + 装饰元素(2026-12-25 用户:背景色的环境色、那些装饰元素加个开关)——
+   顶栏右边那枚小星星(HeroSpread.tsx)。默认是关的(用户:环境色那些默认是关的);点开 = html[data-fx="on"],记在 localStorage('v6-fx')。
+   · 装饰元素:关着的时候是淡出去的,打开淡回来
+   · 环境光:关着的时候 --lit 压在 0 —— 和作品滚进屏幕时亮起来是同一个量,所以打开是亮起来、散开,关掉是暗下去、收回去
+   手机和电脑是同一套(用户:手机上的环境色开关保持和电脑上一致,默认都关 —— 先前定过「手机上环境光一直有」,这一条取代它):
+   手机上也有这枚开关、默认也是关;只是装饰元素在 ≤ 800 宽本来就不展示(上面的 display: none,用户:手机上保持不展示元素),所以手机上它只管环境光 */
+.deco { transition: opacity 0.5s ease; }
+html:not([data-fx="on"]) .deco { opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0s 0.4s; }
+html:not([data-fx="on"]) .work, html:not([data-fx="on"]) .work.lit { --lit: 0; transition: --amb 0.9s ease, --lit 0.7s ease; }
+
+/* —— 正文:一种文字(2026-12-26 用户:行间距大一点、字重再细一点;三栏的正文「和作品简介是同一种文字 token,只是颜色不一样」)——
+   16 / 1.7 / 400 / -0.01em。作品简介是正色,三栏正文是灰的,别的都一样。栏名不跟着变细 */
+.facts, .work-sum { font-size: var(--fs-ui); line-height: 1.7; font-weight: 400; letter-spacing: -0.01em; }
+.facts h2 { line-height: 1.5; }
+/* 字重:同一天试过把所有 16 的字改成 300(并把苹方排在最前,让中英文粗细一致),用户看后:「字重还是全部改成默认的吧」→ 全部回到 400、原来的字体。别再改细 */

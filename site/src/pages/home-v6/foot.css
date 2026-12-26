@@ -1,0 +1,123 @@
+/* 页尾(Foot.tsx):只有一个 TOREN,和左上角字标是同一套字形;左右贴着页面的边(和顶栏的左右边是同一条线) */
+/* 页尾的底:一块纯黑 #000000 的直角,和头图(首屏)同色(2026-12-25 用户最后定的:「页面退回 #131313,头图和页尾改成纯黑」)。
+   深色模式下页面是 #131313 —— 一头(首屏)一尾(页尾)两块纯黑,中间是内容。浅色模式下页尾也是这块黑,字和线是白的。
+   这一天的经过:白色直角 → 和顶栏一致 →「不能和页面一样」→ 纯黑 → (页面也成了纯黑)#131313 → 页面退回 #131313、页尾回到纯黑。
+   不变的几条:直角、不和页面同色、和头图同色(12-26 起加了和头图一样的波点,见下面) */
+.foot {
+  --foot-bg: #000000; --ink: #FFFFFF; --ink-2: #A1A1A1; --line: rgba(255, 255, 255, 0.14);      /* 页边 --edge(30 / 手机 24)在 hero.css,顶栏用的是同一个 */
+  /* 玻璃的几个量(黑底上的玻璃):压一点点白,棱上左上一道亮的高光、右下一道弱的,外面一圈细的亮线;光标是一小片发亮的玻璃、白的描边 */
+  --fg-fill: rgba(255, 255, 255, 0.05); --fg-fill-2: rgba(255, 255, 255, 0.12); --fg-line: rgba(255, 255, 255, 0.16); --fg-hi: rgba(255, 255, 255, 0.8); --fg-lo: rgba(255, 255, 255, 0.22); --fg-arrow: rgba(255, 255, 255, 0.12); --fg-rim: rgba(255, 255, 255, 0.9);
+  position: relative;
+  /* 下面留得比左右多一点:改字形下沿的光标,标签是挂在字标下面的 */
+  padding: clamp(64px, 8vw, 120px) var(--edge) max(var(--edge), 64px);
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--foot-bg);
+}
+/* 窄的时候顶栏的左右边跟着内容走(hero.css / mark.css),这里也一样 */
+/* 2026-12-26 用户:「与顶部 hero 区域的背景一样、加点波点效果」(取代之前「不加点阵」那条)。
+   和首屏一样:等距的小点,疏密不匀 —— 用几团遮罩让有的地方实、有的地方几乎没有。垫在字标下面,不挡点击 */
+/* 同一天后来:波点改成和首屏同一段代码画的(dots.ts),尺寸、间距、疏密、鼠标移上去的反馈都一样;原来这里是一层 CSS 点阵 */
+.foot-dots { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+@media (max-width: 860px) { .foot { --edge: clamp(24px, calc(16vw - 36px), 240px); } }
+.foot-logo { position: relative; display: block; color: var(--ink); -webkit-tap-highlight-color: transparent; }
+/* --u:1 个屏幕像素合多少个 SVG 单位(Foot.tsx 按实际宽度算好写进来;这里是 1344 宽时的值,脚本没跑之前先用它) */
+.foot-svg { display: block; width: 100%; height: auto; overflow: visible; --u: 0.483; user-select: none; }
+.foot-svg path { fill: none; stroke: var(--ink); stroke-linejoin: round; }
+/* 平时:一条 1px 的轮廓线,半透明(参考 blog.x.com 页尾:1px、前景色 50%) */
+.foot-svg .line path { stroke-width: calc(var(--u) * 1); stroke-opacity: 0.5; }
+/* 鼠标身边那一圈:同一条轮廓叠三层,外面一层淡的宽线、里面一条实的细线,看着像线自己在发亮 */
+.foot-svg .g3 path { stroke-width: calc(var(--u) * 2.5); stroke-opacity: 0.3; }
+.foot-svg .g2 path { stroke-width: calc(var(--u) * 1.5); stroke-opacity: 0.6; }
+.foot-svg .g1 path { stroke-width: calc(var(--u) * 0.75); }
+/* 第一次滚到这里:五个字形从左到右依次一笔画出来。画完以后虚线设置自己撤掉(动画不保留结束状态),平时就是一条普通的实线 */
+@media (prefers-reduced-motion: no-preference) {
+  .foot-svg:not([data-in]) .line path { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  .foot-svg[data-in] .line path { animation: foot-draw 1.5s cubic-bezier(0.6, 0, 0.2, 1) calc(var(--i) * 110ms) backwards; }
+}
+@keyframes foot-draw { from { stroke-dasharray: 1 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1 1; stroke-dashoffset: 0; } }
+.foot-logo:focus-visible { outline: 2px solid var(--ink); outline-offset: 10px; border-radius: 8px; }
+
+/* —— 光标、名字标签、锚点和手柄 —— */
+.foot-defs { position: absolute; width: 0; height: 0; pointer-events: none; }
+.foot-pen, .foot-curs { position: absolute; inset: 0; display: block; pointer-events: none; }
+.foot-pen { width: 100%; height: 100%; overflow: visible; }
+/* 锚点:空心小方块,被拽着的那个是实心的;手柄:一根细线,两头各一个小圆。只用前景色 */
+.foot-pen .an { fill: var(--foot-bg); stroke: var(--ink); stroke-width: 1; stroke-opacity: 0.75; transition: fill 0.2s; }
+.foot-pen .an.on { fill: var(--ink); stroke-opacity: 1; }
+.foot-pen .hd { stroke: var(--ink); stroke-width: 1; stroke-opacity: 0.6; }
+.foot-pen .kb { fill: var(--foot-bg); stroke: var(--ink); stroke-width: 1; transition: fill 0.15s; }
+.foot-pen .kb.on { fill: var(--ink); }      /* 正拖着的那一头 */
+/* 光标:位置由脚本写在 transform 上(光标尖就是这个盒子的原点) */
+.fc { position: absolute; left: 0; top: 0; display: block; width: 0; height: 0; will-change: transform; }
+/* 光标本体:一小片透明玻璃 —— 左上亮、右下透的渐变,外面一圈细的亮边。形状靠 clip-path 裁出来。
+   这里不用背景滤镜:Chromium 里背景滤镜不跟着 clip-path 裁,光标周围会多出一块方的印子 */
+.fc-arrow {
+  position: absolute; left: -2.4px; top: -1.7px; display: block; width: 22px; height: 22px;
+  clip-path: path('M2.4 1.7 19.6 8.5c1 .4 1 1.1.1 1.6l-6.6 3.2-3.2 6.6c-.5.9-1.2.9-1.6-.1Z');
+  background: linear-gradient(135deg, color-mix(in srgb, var(--fg-hi) 78%, transparent), color-mix(in srgb, var(--fg-arrow) 100%, transparent));
+}
+.fc-arrow svg { display: block; width: 100%; height: 100%; }
+.fc-arrow path { fill: none; stroke: var(--fg-rim); stroke-width: 2; stroke-linejoin: round; }
+/* 标签:挂在光标右下。左上角(挨着光标的那个角)小一点,其余是胶囊;材质和首屏那块玻璃板一样 ——
+   很通透,只压一点淡色;棱上左上一道亮的高光、右下一道弱的;贴边一圈柔的内发光。不加投影 */
+.fc-tag {
+  position: absolute; left: 13px; top: 15px; display: block; box-sizing: border-box;
+  padding: 8px 14px; border-radius: 7px 999px 999px 999px;
+  font-size: 16px; font-weight: 400; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; color: var(--ink);
+  background: linear-gradient(140deg, var(--fg-fill-2), var(--fg-fill) 45%, var(--fg-fill-2));
+  /* 不支持「透镜」的浏览器:整块糊一点、提一点亮 */
+  backdrop-filter: blur(8px) saturate(1.3); -webkit-backdrop-filter: blur(8px) saturate(1.3);
+  box-shadow:
+    inset 0 0 0 1px var(--fg-line),
+    inset 1.5px 1.5px 1px -1px var(--fg-hi),
+    inset -1.5px -1.5px 1px -1px var(--fg-lo),
+    inset 0 0 10px 1px color-mix(in srgb, var(--fg-hi) 16%, transparent),
+    inset 0 6px 8px -6px color-mix(in srgb, var(--fg-hi) 40%, transparent);      /* 顶上一抹柔光:玻璃有厚度 */
+}
+/* 支持的(Chromium):背后的线和点在标签的边上被折弯,中间只糊一点点(字还看得清) —— 位移图由 Foot.tsx 按标签的大小现画 */
+.fc-tag.lens { backdrop-filter: var(--lens) blur(1px) saturate(1.3); }
+/* 入场:字标的线画得差不多了,光标一只一只出现(像协作者陆续进来)。淡入写在光标和标签自己身上 —— 写在外层的话,淡入期间玻璃透不到背后 */
+.fc-arrow, .fc-tag, .foot-pen g { opacity: 0; }
+.foot-logo[data-in] .fc-arrow, .foot-logo[data-in] .fc-tag, .foot-logo[data-in] .foot-pen g { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .fc-arrow, .fc-tag, .foot-pen g { transition: opacity 0.5s calc(1.5s + var(--i) * 170ms), scale 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) calc(1.5s + var(--i) * 170ms), transform 0.12s; }
+  /* 按下去的时候光标缩一点点(入场用的是 scale,这里用 transform,两个互不打架) */
+  .fc[data-down] .fc-arrow { transform: scale(0.86); }
+  .fc-arrow, .fc-tag { scale: 0.7; transform-origin: 0 0; }
+  .foot-logo[data-in] .fc-arrow, .foot-logo[data-in] .fc-tag { scale: 1; }
+}
+/* 窄屏:字标只有 300 来宽,只留三只(UI / UX / Motion);字小一号、标签矮一点 */
+@media (max-width: 700px) {
+  .foot { padding-bottom: 68px; }      /* 下沿那两只光标的标签挂在字标下面,给它们留地方 */
+  .fc:not([data-m]), .foot-pen g:not([data-m]) { display: none; }
+  .fc-tag { left: 11px; top: 13px; padding: 6px 11px; font-size: 14px; }
+}
+
+/* —— 2026-12-26 用户:「那些光标和尾巴太小了,然后还是改成之前给你看的参考的彩色配色吧」;「页尾图形的左右内边距也要和页面宽度保持一致」——
+   · 配色从 Liquid Glass 改回彩色:每只一个实色(协作光标那种),标签是同色的实底、白字(黄的那只黑字),不再是玻璃
+   · 字标左右和中间内容栏对齐(和顶栏同一条式子,= feed.css 的 --gut),不再贴屏幕边 */
+.foot { padding-inline: max(clamp(24px, calc(16vw - 36px), 240px), calc((100vw - 960px) / 2)); }
+.fc { --c: #0D99FF; --ct: #fff; }
+.fc:nth-child(5n + 2) { --c: #9747FF; }
+.fc:nth-child(5n + 3) { --c: #F24E1E; }
+.fc:nth-child(5n + 4) { --c: #14AE5C; }
+.fc:nth-child(5n + 5) { --c: #F5A300; }   /* 2026-12-26 用户:尾巴的字都应该是白色 → 黄的那只原来是黑字;底色从亮黄压成琥珀色,白字才看得清 */
+.fc-arrow { background: var(--c); }
+.fc-arrow path { stroke: #fff; stroke-width: 1.6; }
+/* 尺寸:同一天先放大过一半,用户看后:「光标和尾巴尺寸不用调大了」→ 回到原来的大小(光标 22,标签字 16 / 手机 14),只留彩色 */
+.fc-tag, .fc-tag.lens { color: var(--ct); background: var(--c); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+/* 2026-12-26 用户:(手机上)尾巴尺寸太大了 → 标签字 12、留白收小 */
+@media (max-width: 700px) { .fc-tag, .fc-tag.lens { left: 10px; top: 12px; padding: 4px 8px; font-size: 12px; border-radius: 5px 999px 999px 999px; } }
+/* 2026-12-26 用户:「头图设置为橙色的时候,尾部是不是也得橙色」→ 是:页尾一直和头图同色(素底时纯黑,橙底时同一个橙)。
+   首屏底色的开关写在 .v6[data-hero] 上,页尾是它后面的兄弟 */
+.v6:not([data-hero="plain"]) ~ .foot { --foot-bg: #FF6C28; --line: rgba(255, 255, 255, 0.3); }
+
+/* 2026-12-26 用户:「先把这个文字尺寸再缩小 50%,只是把里面的核心元素缩小」→「改一处两张都要一起改」→「感觉太小了、而且高度也得一起缩小」——
+   两张页尾(线条 / 彩色)的字标都是内容栏的 --foot-k 这么宽、居中;页尾的高度跟着字标一起变(不再上下补高)。
+   以后要调大小只改 --foot-k 这一个数,两张一起变 */
+.foot { --foot-k: 0.72; }
+.foot .foot-logo { width: calc(var(--foot-k) * 100%); margin-inline: auto; }
+
+/* 2026-12-26 用户:(字标缩小以后)「这些尾巴太大了、遮住了字」→ 电脑上的标签也收到和手机一样的小号(字 12、留白 4 / 8),光标本体不变 */
+.fc-tag, .fc-tag.lens { left: 10px; top: 12px; padding: 4px 8px; font-size: 12px; border-radius: 5px 999px 999px 999px; }

@@ -1,0 +1,273 @@
+/* V6 首屏 ·「同一个形,不同的容」(HeroMark.tsx)。顶栏、首屏文字的基础样式还在 hero.css,这里只写这一版自己的 */
+
+/* —— 顶栏:左边站标 + 名字,右边页内三个去处 + 深浅色 —— */
+.v6-logo { width: 24px; height: auto; margin-right: 10px; fill: currentColor; flex: none; transition: rotate 0.56s var(--ease); }
+.v6-mark:hover .v6-logo { rotate: 30deg; }
+.v6-top.bar2 { padding-block: 8px; }
+.v6-top.bar2 .v6-mark, .v6-top.bar2 nav { height: 44px; }
+.v6-top.bar2 nav { gap: 0; }
+.v6-top.bar2 nav a { display: grid; place-items: center; height: 44px; padding: 0 12px; }
+.v6-top.bar2 .v6-theme { width: 44px; height: 44px; margin-left: 2px; background: none; }
+.v6-top.bar2 .v6-theme::before { content: ''; grid-area: 1 / 1; width: 32px; height: 32px; border-radius: 50%; transition: background-color 0.2s; }
+.v6-top.bar2 .v6-theme:hover::before { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.v6-top.bar2 nav { margin-right: -14px; }
+/* 顶栏的模糊底跟着滚动一点点出来(前 64px),不是滚过 8px 就「啪」地弹出一条 */
+.v6-top.bar2::before { opacity: var(--bar, 0); transition: background 0.3s; }
+.v6-top.bar2 { border-bottom: 1px solid transparent; }
+.v6-top.bar2 .v6-mark, .v6-top.bar2 nav a { white-space: nowrap; }
+/* 顶栏里的焦点框往里收(原来是一个 54 高、顶到屏幕边的方框);深浅色按钮的是圆的,和它 hover 的圆一致 */
+.v6-top.bar2 :focus-visible { outline-offset: -4px; }
+.v6-top.bar2 .v6-theme:focus-visible { outline: none; }
+.v6-top.bar2 .v6-theme:focus-visible::before { outline: 2px solid var(--ink); outline-offset: 2px; }
+.v6-top.bar2 .v6-theme:active { scale: 0.97; }
+/* 窄屏:名字只留中文(「Toren」和右边三个链接挤成一排,分不出哪边是哪边) */
+@media (max-width: 480px) { .v6-top.bar2 .v6-mark i { display: none; } }
+@media (max-width: 360px) { .v6-top.bar2 nav a { padding: 0 9px; } }
+/* 721 ~ 860 也是上下排的版式:顶栏和内容用同一条左右边(hero.css 里这条只管到 720) */
+@media (min-width: 721px) and (max-width: 860px) { .v6-top.bar2 { padding-inline: clamp(24px, calc(16vw - 36px), 240px); } }
+
+/* —— 首屏 —— */
+.hero.mk {
+  /* 和下面内容(feed.css)同一套左右边:文字贴内容栏的左边,形的右缘贴内容栏的右边 */
+  --pad: clamp(24px, calc(16vw - 36px), 240px);
+  --gut: calc((100vw - min(960px, 100vw - 2 * var(--pad))) / 2);
+  --h: max(100svh, 620px);
+  --foot: 104px;                       /* 最下面一行(按钮 + 索引),上面一条发丝线 */
+  /* 舞台是正方形;站标占它高度的 74%、宽度的 64%。
+     站标上面到顶栏、下面到那条线各至少留 60(第二轮评审:窗口矮的时候标注会顶到顶栏、压到线) */
+  --st: min((var(--h) - 284px) / 0.74, 58vw, 780px);
+  --top: calc(60px + (var(--h) - 60px - var(--foot) - var(--st)) / 2);
+  position: relative; display: block;
+  height: var(--h); min-height: 0; padding: 0;
+  overflow: hidden;
+}
+.mk-stage {
+  position: absolute;
+  width: var(--st); height: var(--st);
+  left: calc(100% - var(--gut) - var(--st) * 0.8212);
+  top: var(--top);
+  touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  animation: mk-in 0.6s ease 0.1s both;
+}
+.mk-stage[data-look="vector"], .mk-stage[data-look="code"] { cursor: crosshair; }
+.mk-stage[data-look="material"] { cursor: grab; }
+.mk-stage[data-look="motion"] { cursor: ew-resize; }
+.mk-stage[data-look="type"] { cursor: text; }
+@keyframes mk-in { from { opacity: 0; } }
+.mk-layer { position: absolute; inset: 0; visibility: hidden; }
+.mk-layer > canvas, .mk-layer > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mk-layer > svg { overflow: visible; }
+/* 两种做法之间的缝:只画在形里面 */
+.mk-seam { position: absolute; z-index: 3; width: 1px; margin-left: -0.5px; background: var(--ink); opacity: 0; pointer-events: none; }
+
+/* —— 左上:这一种做法的说明。顶边和形的顶边齐,左边和下面的文字、整页内容齐 ——
+   一行小标(这个首屏在讲什么)→ 编号 + 做法名 → 工具 → 几行实时的数 → 一句怎么玩。小字只用 14 一档(等宽的用 13,看着一样大) */
+.mk-spec {
+  position: absolute; z-index: 5; left: var(--gut); top: calc(var(--top) + var(--st) * 0.13);
+  width: min(280px, calc(100vw - 2 * var(--gut) - var(--st) * 0.6423 - 56px));
+  font-size: 14px; line-height: 22px; color: var(--ink-2);
+  pointer-events: none;
+  animation: copy-in 0.56s var(--ease) 0.16s both;
+}
+.mk-spec-h { margin: -4px 0 14px; font-size: 16px; line-height: 24px; color: var(--ink); }   /* 这个首屏在讲什么:一直在,不是最弱的一行小灰字(第三轮评审) */
+.mk-cap { margin: 0; }
+.mk-cap-n { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; animation: cap-in 0.44s var(--ease) both; }
+@keyframes cap-in { from { opacity: 0; transform: translateY(6px); } }
+.mk-cap b { font: 400 13px/28px ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.mk-cap-n > span { font-size: 20px; line-height: 28px; font-weight: 500; color: var(--ink); }
+.mk-cap i { flex-basis: 100%; font-style: normal; }
+.mk-cap em { display: none; font: 400 13px/22px ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.mk-rows { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.mk-rows div { display: grid; grid-template-columns: 3.5em minmax(0, 1fr); min-height: 22px; }
+.mk-rows dt { white-space: nowrap; }
+.mk-rows dd { margin: 0; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-rows .hint { margin-top: 8px; }
+.mk-rows .hint dd { color: var(--ink-2); }
+/* Code 的三行:一句话、一行减、一行加 */
+.mk-rows .q dt, .mk-rows .minus dt, .mk-rows .plus dt, .mk-rows .minus dd, .mk-rows .plus dd { font: 400 13px/22px ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.mk-rows .q dt { color: #FF611A; }
+.mk-rows .q, .mk-rows .minus, .mk-rows .plus { grid-template-columns: 1.25em minmax(0, 1fr); }
+.mk-rows .old { opacity: 0.42; }
+.mk-rows .minus dd { color: var(--ink-2); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ink-2) 60%, transparent); }
+.mk-row-h { display: none; }
+
+/* —— 文字:贴左下,最后一行的底边和形的底边齐。小字贴着标题,一句话隔开一点(12 / 24) —— */
+.mk-copy {
+  position: absolute; z-index: 5; left: var(--gut); bottom: calc(var(--h) - var(--top) - var(--st) * 0.87);
+  display: flex; flex-direction: column; align-items: flex-start; text-align: left;
+  pointer-events: none;
+}
+.mk-copy > * { animation: copy-in 0.56s var(--ease) both; }
+.mk-copy > :nth-child(2) { animation-delay: 0.08s; }
+.mk-copy > :nth-child(3) { animation-delay: 0.24s; }
+.mk .hero-who { font-size: 20px; line-height: 28px; letter-spacing: 0; }
+.mk .hero-title { margin: 12px 0 0; font-size: clamp(40px, 6.1vw, 88px); line-height: 1.16; font-weight: 600; letter-spacing: -0.03em; }
+.mk .role {
+  display: grid; justify-items: start;
+  height: 1.16em; min-width: 0; width: auto;
+  margin-left: -0.06em; padding: 0 0.04em 0 0.06em;
+  text-align: left; pointer-events: auto; transition: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+}
+/* 标题按钮自己带着遮罩,焦点框画在它身上会被裁掉 → 画在外面那层 h1 上 */
+.mk .role:focus-visible { outline: none; }
+.mk .hero-title:has(.role:focus-visible) { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 6px; }
+.mk .role-word { position: static; grid-area: 1 / 1; padding: 0; line-height: 1.16em; transform: none; white-space: pre; }
+/* 大字的左缘做视觉对齐:汉字、U 的字面左边天生有空,往左收一点,和上下两行的左边看起来才齐 */
+.mk .role-word[data-lead="cjk"] { margin-left: -0.03em; }
+.mk .role-word[data-lead="U"] { margin-left: -0.05em; }
+.mk .role-word .ch { transition: transform 0.56s var(--ease) calc(var(--x, 0) * 240ms), opacity 0.3s ease calc(var(--x, 0) * 240ms); }
+.mk .hero-slogan { margin: 24px 0 0; font-size: 20px; line-height: 28px; color: var(--ink-2); }
+
+/* —— 最下面一行 —— */
+.mk-row {
+  position: absolute; z-index: 5; left: var(--gut); right: var(--gut); bottom: 0; height: var(--foot);
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  border-top: 1px solid var(--line);
+  animation: copy-in 0.56s var(--ease) 0.32s both;
+}
+/* 主按钮:实底(之前的玻璃胶囊压在素底上,背后没有东西可透,看着像禁用) */
+.mk .hero-cta {
+  flex: none; margin: 0; height: 44px; padding: 0 16px 0 20px;
+  background: var(--ink); color: var(--bg);
+  backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none;
+  transition: background-color 0.2s, scale 0.2s var(--ease);
+}
+.mk .hero-cta:hover { background: color-mix(in srgb, var(--ink) 84%, var(--bg)); }
+.mk .hero-cta:active { scale: 0.97; }
+.mk .hero-cta svg { transition: translate 0.3s var(--ease); }
+.mk .hero-cta:hover svg { translate: 0 2px; }
+
+.mk-index { --pg: 0; display: flex; align-items: center; min-width: 0; font-size: 14px; line-height: 20px; color: var(--ink-2); margin-right: -12px; }
+.mk-index button, .mk-next {
+  position: relative; display: inline-flex; align-items: center; gap: 8px;
+  height: 44px; padding: 0 12px; border: 0; background: none;
+  font: inherit; color: inherit; white-space: nowrap;
+}
+.mk-index button { cursor: pointer; transition: color 0.2s; -webkit-tap-highlight-color: transparent; }
+.mk-index b { display: none; }
+.mk-index button:hover, .mk-index button.on, .mk-index[data-intro] button { color: var(--ink); }
+/* 开场五种并排的时候,索引跟着一个一个亮 */
+.mk-index[data-intro] button { animation: idx-in 0.5s ease calc(0.12s + var(--i) * 0.14s) both; }
+@keyframes idx-in { from { color: var(--ink-2); } }
+/* 当前这一种下面有一条线,跟着停留时间走满,走满就换下一种 */
+.mk-index button::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 7px; height: 1.5px; border-radius: 1px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; }
+.mk-index button.on::after { transform: scaleX(var(--pg)); }
+.mk-index button::before { content: ''; position: absolute; left: 12px; right: 12px; bottom: 7px; height: 1.5px; border-radius: 1px; background: currentColor; opacity: 0; transition: opacity 0.2s; }
+.mk-index button.on::before { opacity: 0.18; }
+.mk-index[data-intro] button.on::before { opacity: 0; }
+.mk-next { color: var(--ink-2); padding-right: 12px; transition: color 0.2s; }
+.mk-next:hover { color: var(--ink); }
+.mk-next span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px dashed currentColor; font-size: 14px; line-height: 1; transition: rotate 0.4s var(--ease); }
+.mk-next:hover span { rotate: 90deg; }
+.mk-mini { width: 15px; height: auto; flex: none; fill: currentColor; overflow: visible; }
+.mk-mini .ln { fill: none; stroke: currentColor; stroke-width: 0.1; }
+.mk-mini .ln.w { stroke-width: 0.12; }
+
+/* 没有 WebGL2 的机器:材质那一种退成一张静态的渐变 */
+.mk-nogl::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, #3B6BFF, #B04DFF 55%, #FF6A2B); -webkit-mask: var(--mk-mask) center / 100% 100% no-repeat; mask: var(--mk-mask) center / 100% 100% no-repeat; }
+
+/* 窗口矮:说明那一列先收掉小标和提示,再收掉后面的行 —— 不和下面的大字抢地方 */
+/* 左边这一列的高度 = 形的高度 = min(窗口高 − 284, 42.9vw, 577)。说明和大字之间至少留 40,放不下就少说几行:
+   够高够宽 → 全部;中等 → 去掉「试试」;矮或窄 → 只留那一行会动的数;再矮 → 连工具那行也收掉 */
+@media (min-width: 861px) and (max-height: 780px), (min-width: 861px) and (max-width: 1060px) { .mk-rows .hint { display: none; } }
+@media (min-width: 861px) and (max-height: 720px), (min-width: 861px) and (max-width: 1066px) { .mk-rows div:not(.m) { display: none; } }
+/* 标语只在顿号后面断行。861 ~ 1066:一行排下去会顶到右边的形(Motion 的时间线还会压上来)→ 断成两行,字号不变 */
+.mk .hero-slogan span { display: inline-block; }
+@media (min-width: 861px) and (max-width: 1066px) { .mk .hero-slogan { max-width: 12em; } }
+@media (min-width: 861px) and (max-height: 675px) { .mk-cap i { display: none; } }
+@media (min-width: 861px) and (max-height: 640px) { .mk-rows { display: none; } }
+@media (max-width: 1000px) { .mk-index button:not(.on) > span { display: none; } }
+
+/* —— 窄屏 / 手机:从上到下排 —— 文字 → 编号 + 读数 → 形 → 一两行说明 → 索引 → 按钮(按钮放在形的后面:先看到这是什么,再往下走) */
+@media (max-width: 860px) {
+  .hero.mk {
+    /* 一屏里要放下所有东西:形尽量大,但屏幕矮的时候让它小,按钮不掉到第二屏。450 = 形以外所有东西的高度 */
+    --st: min(112vw, max(270px, (100svh - 450px) / 0.88));
+    display: flex; flex-direction: column; align-items: stretch;
+    height: auto; min-height: 100svh; padding: 92px var(--pad) 28px;
+  }
+  .mk-spec { display: contents; }
+  .mk-spec-h { display: none; }
+  .mk-copy { position: static; order: 1; }
+  .mk .hero-who { font-size: 16px; line-height: 24px; }
+  .mk .hero-title { margin-top: 8px; font-size: clamp(40px, 11vw, 56px); }
+  .mk .hero-slogan { margin-top: 16px; font-size: 16px; line-height: 24px; }
+  .mk-cap { order: 2; position: relative; z-index: 4; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 20px; font-size: 14px; line-height: 22px; color: var(--ink-2); pointer-events: none; }
+  .mk-cap-n { flex-wrap: nowrap; }
+  .mk-cap b { line-height: 22px; }
+  .mk-cap-n > span { font-size: 14px; line-height: 22px; }
+  .mk-cap i { display: none; }
+  .mk-cap em { display: block; font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mk-stage { order: 3; position: relative; left: auto; top: auto; flex: none; align-self: center; margin: calc(var(--st) * -0.06) 0; }
+  .mk-rows { order: 4; position: relative; z-index: 4; height: 44px; overflow: hidden; margin: 0; padding: 0; border: 0; font-size: 14px; line-height: 22px; color: var(--ink-2); pointer-events: none; }
+  .mk-rows div:not(.m) { display: none; }
+  .mk-rows .hint { margin-top: 0; }
+  .mk-row { order: 5; position: static; height: auto; display: grid; grid-template: "idx idx" auto "cta h" auto / auto 1fr; align-items: center; gap: 16px 12px; border-top: 0; margin-top: auto; padding-top: 12px; }
+  .mk-index { grid-area: idx; margin: 0 -12px; padding-top: 8px; border-top: 1px solid var(--line); justify-content: space-between; }
+  .mk-index button, .mk-next { padding: 0 10px; min-width: 44px; justify-content: center; }
+  .mk-index button::after, .mk-index button::before { left: 10px; right: 10px; }
+  .mk .hero-cta { grid-area: cta; }
+  .mk-row-h { grid-area: h; display: block; justify-self: end; font-size: 14px; line-height: 22px; color: var(--ink-2); }
+}
+@media (min-width: 700px) and (max-width: 860px) {
+  .mk-index { justify-content: flex-start; gap: 4px; }
+  .mk-index button:not(.on) > span { display: inline; }
+}
+@media (max-width: 720px) { .mk .hero-slogan { font-size: 14px; line-height: 22px; } }   /* 手机 14(2026-12-24 用户) */
+@media (max-width: 860px) and (max-height: 700px) { .mk-rows { height: 22px; } }
+@media (max-width: 340px) { .mk-index button, .mk-next { min-width: 38px; padding: 0 7px; } }
+@media (prefers-reduced-motion: reduce) {
+  .mk-copy > *, .mk-row, .mk-stage, .mk-spec, .mk-cap-n, .mk-index[data-intro] button { animation: none; }
+  .mk .role-word .ch { transition-duration: 0.01s; transition-delay: 0s; }
+}
+
+/* —— 首屏背景:一层很淡的网点,只在形的周围(左边、下面留给文字)。玻璃那一种做法会把它折弯 —— */
+.hero.mk::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--ink) 26%, transparent) 0.9px, transparent 1.5px) 0 0 / 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse 46% 60% at calc(100% - var(--gut) - var(--st) * 0.3212) 46%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 46% 60% at calc(100% - var(--gut) - var(--st) * 0.3212) 46%, #000 30%, transparent 100%);
+}
+
+/* —— 各种做法自己的样式。线宽、字号用 --px(一个屏幕像素合多少舞台单位,由脚本写)换算,窗口多大都是同样粗细 —— */
+.mk-vec, .mk-mo { --px: 0.0025; fill: none; stroke: var(--ink); stroke-width: calc(var(--px) * 1); }
+.mk-vec text, .mk-mo text { fill: var(--ink-2); stroke: none; font: 400 calc(var(--px) * 12px) ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+/* Vector:骨架最淡;构造圆分三级 —— 外圈 12 个实线,内圈 6 个虚线,补缝的 2 个更淡 */
+.mk-vec .s { stroke: color-mix(in srgb, var(--ink) 22%, transparent); }
+.mk-vec .s.done { stroke-dasharray: calc(var(--px) * 2) calc(var(--px) * 4); }
+.mk-vec .c circle { stroke: color-mix(in srgb, var(--ink) 34%, transparent); transition: stroke 0.25s; }
+.mk-vec .c circle.r1 { stroke: color-mix(in srgb, var(--ink) 26%, transparent); }
+.mk-vec .c circle.r1.done { stroke-dasharray: calc(var(--px) * 4) calc(var(--px) * 4); }
+.mk-vec .c circle.r2 { stroke: color-mix(in srgb, var(--ink) 14%, transparent); }
+.mk-vec .c circle.r2.done { stroke-dasharray: calc(var(--px) * 1.5) calc(var(--px) * 4); }
+.mk-vec .c circle.on.on.on { stroke: #FF611A; stroke-width: calc(var(--px) * 1.25); stroke-dasharray: none; }
+.mk-vec .c .x { stroke: color-mix(in srgb, var(--ink) 45%, transparent); }
+.mk-vec .f { fill: var(--ink); stroke: none; transition: opacity 0.5s var(--ease); }
+.mk-vec .o { stroke-width: calc(var(--px) * 1.75); stroke-linejoin: round; }
+.mk-vec .h { stroke: #FF611A; stroke-width: calc(var(--px) * 3); stroke-linecap: round; }
+.mk-vec .a rect { fill: var(--bg); stroke: var(--ink); stroke-width: calc(var(--px) * 1.25); }
+.mk-vec .d { stroke: var(--ink-2); }
+.mk-vec .rl { stroke: #FF611A; stroke-dasharray: calc(var(--px) * 3) calc(var(--px) * 3); }
+.mk-vec .rt { fill: #FF611A; }
+.mk-vec.solid .o { stroke: transparent; }
+.mk-vec.solid .a rect { stroke: var(--bg); fill: var(--ink); }
+.mk-vec.solid .c, .mk-vec.solid .s { opacity: 0.001; }
+/* Motion */
+.mk-mo .m { fill: var(--ink); stroke: none; }
+.mk-mo .gh { fill: none; stroke: var(--ink); }
+.mk-mo .ft { stroke: var(--ink); stroke-width: calc(var(--px) * 2); stroke-linecap: round; }
+.mk-mo .fl, .mk-mo .ax { stroke: color-mix(in srgb, var(--ink) 26%, transparent); }
+.mk-mo .cv { stroke-width: calc(var(--px) * 1.5); stroke-linejoin: round; }
+.mk-mo .cv.r { stroke: color-mix(in srgb, var(--ink) 40%, transparent); stroke-width: calc(var(--px) * 1); stroke-dasharray: calc(var(--px) * 2) calc(var(--px) * 3); }
+.mk-mo .cv.s { stroke: color-mix(in srgb, var(--ink) 62%, transparent); stroke-width: calc(var(--px) * 1); }
+.mk-mo .k path { fill: var(--bg); stroke: var(--ink-2); transition: fill 0.15s, stroke 0.15s; }
+.mk-mo .k.on path { fill: #FF611A; stroke: #FF611A; }
+.mk-mo .k.on text { fill: var(--ink); }
+.mk-mo .hd { stroke: #FF611A; }
+.mk-mo .pt { fill: #FF611A; stroke: none; }
+@media (max-width: 860px) {
+  .hero.mk::before { -webkit-mask-image: radial-gradient(ellipse 80% 42% at 50% 52%, #000 30%, transparent 100%); mask-image: radial-gradient(ellipse 80% 42% at 50% 52%, #000 30%, transparent 100%); }
+  .mk-mo .k text, .mk-vec .d { display: none; }      /* 形下面紧挨着就是说明,关键帧的名字和尺寸线放不下 */
+}

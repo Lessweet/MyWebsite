@@ -1,25 +1,51 @@
 /* V6 首屏(草稿) */
+/* —— 字号、颜色、间距的规则:照 config.figma.com 实测(2026-12-25 用户:字号、颜色、间距参考它的规则,直到节奏感好)——
+   它的做法(1440 宽 / 375 宽):
+   · 字号:小字只有 16 一档(正文、导航、标签、说明全是 16);往上直接跳到 20 / 24 / 44 / 80 —— 没有 28、32、36 这些「差不多大」的中间档,
+     所以大字和小字放在一起差得很开。手机上是 16 / 20 / 22 / 36 / 48
+   · 字重:标题 400,不加粗;靠大小分层级,不靠粗细(这一页只有首屏大标题例外,是 500 —— 用户定的)
+   · 字距 / 行高:越大的字越收 —— 80 是 -0.02em / 1.1,44 是 -0.03em / 1.15,20 ~ 24 是 -0.03em / 1.25,16 的正文 -0.01em / 1.35、界面字 -0.02em / 1.25
+   · 颜色:只有两个面 —— 白(#FFFFFF,顶上和页尾)和近黑(#131313,中间的内容);字是纯黑 / 纯白,次要的字一档灰(深底上 #A1A1A1,白底上 #697485)
+   · 间距:一条阶梯 12 / 24 / 72 / 144(手机 12 / 24 / 40 / 80)—— 标题到它的正文 12,到图 24,块和块之间 72,大段之间 144;页边 30(手机 24);顶栏 60 高
+   落到这一页:
+   · --fs-*:16 → 20 → 作品标题 44 → 首屏标题 80。中文正文的行高用 1.5(1.35 排中文太挤),别的照搬
+   · --s1 ~ --s4:12 / 24 / 48 / 144(手机 12 / 24 / 32 / 80)。组里紧(12、24),组和组之间一下子拉开(144),节奏是这么来的
+   · 底色:浅色 #FFFFFF;深色页面 #131313(照它的),头图和页尾是纯黑 #000(用户定的)。顶栏见 spread.css,页尾见 foot.css */
 :root {
-  --bg: #FDFDFC;
-  --ink: #1D1D1F;
-  --ink-2: #86868B;
+  --bg: #FFFFFF;
+  --ink: #000000;
+  --ink-2: #697485;   /* 白底上的次要字:对白 4.8:1 */
   --line: rgba(0, 0, 0, 0.1);
-  --fill: #F2F2F4;
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "PingFang SC",
-    "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --fill: #F2F2F2;
+  --hero-bg: var(--bg);   /* 首屏(波点那块头图)素底时的底色:浅色和页面一样;深色是另一种黑(纯黑,页面是 #131313),见下面 */
+  --fs-ui: 16px;
+  --fs-h4: clamp(16px, 1.39vw, 20px);      /* 首屏标题上下的两行小字:电脑 20,手机 16 */
+  --fs-h2: clamp(24px, 3.06vw, 44px);      /* 作品标题:电脑 44,手机 24(用户 12-24 定的;12-26 试过 28,当场改回 24) */
+  --fs-d: clamp(44px, 5.56vw, 80px);       /* 首屏标题:电脑 80,手机 44(参考站是 48;这里一圈物件围着,5 个字的身份要留在圈里) */
+  --s1: 12px; --s2: 24px; --s3: clamp(32px, 3.33vw, 48px); --s4: clamp(80px, 10vw, 144px);
+  --edge: clamp(24px, 2.083vw, 30px);      /* 页边:电脑 30,手机 24 */
+  --font: system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light;
 }
-/* 深浅色:默认跟系统;右上角手动切过就以 html[data-theme] 为准 */
+/* 深浅色:默认跟系统;右上角手动切过就以 html[data-theme] 为准。
+   深色有两种黑(2026-12-25 用户:首屏波点那块头图区域要和页面不一样的黑):
+   页面 #131313,头图和页尾是纯黑 #000 —— 用户最后定的原话:「页面退回 #131313,头图和页尾改成纯黑」。
+   2026-12-26 用户:「页面背景可以亮一点」—— #131313 → #1A1A1A(--fill 跟着抬一档 #212121 → #282828),头图和页尾还是纯黑。
+   同一天晚些:页尾改成和页面同色 + 分割线后,整页只剩头图是纯黑,页面显得发灰 → 用户同意「页面退回 #131313」(--fill 回 #212121)。
+   再晚些,用户:「页面背景纯黑色、头图 banner 改成不是纯黑,可以吗」→ 反过来:页面(连同跟页面同色的页尾)纯黑 #000,头图 #131313。
+   这和 12-25 否掉的那次是同一个方向(当时的问题是页面的黑和封面里的黑融在一起),这次是用户知道之后自己要的,封面现在有一圈细边。
+   紧接着用户:「头部也是纯黑背景,但是底部渐变过渡」→ 头图也改纯黑 #000(中间那版 #131313 只留了几分钟),头图底边渐隐见 spread.css。
+   (当天中间试过反过来:页面纯黑、头图和页尾 #131313 —— 页面的黑和很多作品封面里的黑融在一起了,所以退回来。别再把页面改成纯黑) */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --bg: #000000; --ink: #F5F5F7; --ink-2: #A1A1A6; --line: rgba(255, 255, 255, 0.14); --fill: #1C1C1E; color-scheme: dark; }
+  :root:not([data-theme="light"]) { --bg: #000000; --hero-bg: #000000; --ink: #FFFFFF; --ink-2: #A1A1A1; --line: rgba(255, 255, 255, 0.14); --fill: #212121; color-scheme: dark; }
 }
-:root[data-theme="dark"] { --bg: #000000; --ink: #F5F5F7; --ink-2: #A1A1A6; --line: rgba(255, 255, 255, 0.14); --fill: #1C1C1E; color-scheme: dark; }
+:root[data-theme="dark"] { --bg: #000000; --hero-bg: #000000; --ink: #FFFFFF; --ink-2: #A1A1A1; --line: rgba(255, 255, 255, 0.14); --fill: #212121; color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
   background: var(--bg);
-  transition: background-color 0.3s ease, color 0.3s ease;
   color: var(--ink);
   font-family: var(--font);
   -webkit-font-smoothing: antialiased;
@@ -35,8 +61,8 @@ a { color: inherit; text-decoration: none; }
   position: fixed; z-index: 30; inset: 0 0 auto 0; pointer-events: none;
   display: flex; align-items: center; justify-content: space-between;
   /* 名字和右边一组贴屏幕左右两边(2026-12-23 试过收到中间 960 宽,用户改回两边;胶囊效果保留) */
-  padding: 10px clamp(20px, 4vw, 48px);   /* 整条 60 高(之前 88,用户:太高) */
-  font-size: 16px; line-height: 24px;
+  padding: 10px var(--edge);   /* 整条 60 高(之前 88,用户:太高);左右 30(手机 24) */
+  font-size: var(--fs-ui); line-height: 20px; letter-spacing: -0.02em;
 }
 /* 整条顶栏的底:一整条横贯屏幕的模糊,内容滚到它后面就糊掉、压上一点页面底色;下沿是齐的,不做渐变淡出(试过,用户否了)
    (2026-12-23 用户:背景模糊指的是整条控件的底,不是只有两枚胶囊) */
@@ -58,8 +84,9 @@ a { color: inherit; text-decoration: none; }
 .v6-mark { padding: 0; font-weight: 600; letter-spacing: 0.02em; }
 .v6-mark i { margin-left: 8px; font-style: normal; font-weight: 400; }
 .v6-top nav { gap: 6px; padding: 0; margin-right: -8px; }   /* 最右的图标按钮自己有一圈留白,往外挪 8,图形才贴齐右边距 */
-.v6-top nav a { color: var(--ink-2); transition: color 0.2s; }
-.v6-top nav a:hover { color: var(--ink); }
+/* 导航的字用正色(参考站:白底纯黑、深底纯白),悬停变成次要的灰(原来反过来:平时灰、悬停才深) */
+.v6-top nav a { color: var(--ink); transition: color 0.2s; }
+.v6-top nav a:hover { color: var(--ink-2); }
 .v6-theme {
   width: 32px; height: 32px; padding: 0;
   border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer;
@@ -68,7 +95,7 @@ a { color: inherit; text-decoration: none; }
 }
 .v6-theme:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
 /* 首屏底色开关:一个半橙半白的小圆,点一下在橙底 / 素底之间切换(对比用) */
-.v6-swatch i { width: 16px; height: 16px; border-radius: 50%; background: linear-gradient(90deg, #FF611A 50%, #FDFDFC 50%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 25%, transparent); transition: rotate 0.4s var(--ease); }
+.v6-swatch i { width: 16px; height: 16px; border-radius: 50%; background: linear-gradient(90deg, #FF6C28 50%, #FFFFFF 50%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 25%, transparent); transition: rotate 0.4s var(--ease); }
 .v6[data-hero="plain"] .v6-swatch i { rotate: 180deg; }
 .v6-theme:active { scale: 0.9; }
 .v6-theme svg { grid-area: 1 / 1; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: opacity 0.25s, rotate 0.4s var(--ease), scale 0.4s var(--ease); }
@@ -98,7 +125,7 @@ a { color: inherit; text-decoration: none; }
 .hero-dots { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .v6:not([data-hero="plain"]) .hero {
   --ink: #fff; --ink-2: rgba(255, 255, 255, 0.8); --line: rgba(255, 255, 255, 0.3);
-  color: #fff; background: #FF611A;
+  color: #fff; background: #FF6C28;      /* 2026-12-26 用户:橙色「有点重」→ #FF611A 提亮成 #FF7B3D;同一天晚些用户又说「这个橙色有点泛白」→ 取两者中间 #FF6C28(页尾跟着用同一个) */
 }
 /* 橙底时顶栏压在色块上:白字,胶囊和「看作品」按钮是同一种浅色玻璃(2026-12-23 用户:不要深色胶囊)。
    玻璃本身是白色半透明,只把背后的东西模糊并压暗一点点,物件转到后面时白字还能读 */
@@ -109,7 +136,9 @@ a { color: inherit; text-decoration: none; }
 .hero-things { position: absolute; inset: 0; pointer-events: none; container-type: size; }
 .stk {
   position: absolute; left: 50%; top: 50%;
-  width: clamp(calc(var(--s) * 0.52px), calc(var(--s) * 0.074cqw), calc(var(--s) * 1.2px));
+  /* 2026-12-26 用户:屏幕窄而高(七八百宽)时这些元素特别小 —— 原来大小只跟宽度走,这种窗口宽度小、首屏却很高,物件就缩在一大片空里。
+     现在宽度和高度各算一个,取大的:宽屏上还是跟宽度走(和以前一样),窄而高时跟高度走 */
+  width: clamp(calc(var(--s) * 0.52px), max(calc(var(--s) * 0.074cqw), calc(var(--s) * 0.08cqh)), calc(var(--s) * 1.2px));
   aspect-ratio: var(--ar);
   will-change: transform;
 }
@@ -168,10 +197,12 @@ a { color: inherit; text-decoration: none; }
 .hero-copy > :nth-child(4) { animation-delay: 0.18s; }
 @keyframes copy-in { from { opacity: 0; transform: translateY(12px); } }
 
-.hero-who { margin: 0; font-size: clamp(16px, 1.5cqw, 20px); line-height: 1.4;   /* 原来 14,太小(2026-12-23 用户) */ font-weight: 400; letter-spacing: 0.01em; }
+.hero-who { margin: 0; font-size: var(--fs-h4); line-height: 1.25; font-weight: 400; letter-spacing: -0.02em; }
 
 /* 标题 = 上下翻动的身份:不加底色、不倾斜,只有字在一个看不见的窗口里上下滑 */
-.hero-title { margin: 26px 0 0; font-size: clamp(36px, 4.9cqw, 64px); line-height: 1.2; font-weight: 500; letter-spacing: -0.025em; }
+/* 80 / -0.02em(参考站最大的一档)。上下两行小字贴着它(12):三行是一组,一大两小。
+   字重 500:参考站的标题都不加粗,照做以后用户说「中间大标题还是加粗吧」(2026-12-25)→ 回到改之前的 500;别的标题(作品标题)还是 400 */
+.hero-title { margin: 8px 0 0; font-size: var(--fs-d); line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; }
 .role {
   position: relative;
   display: block;
@@ -200,17 +231,17 @@ a { color: inherit; text-decoration: none; }
 .role-word.out .ch { transform: translateY(-100%); opacity: 0; }
 .role-word.wait .ch { transform: translateY(100%); opacity: 0; transition: none; }
 
-.hero-slogan { margin: 22px 0 0; font-size: clamp(17px, 1.7cqw, 22px); line-height: 1.5;   /* 原来 16,太小(2026-12-23 用户) */ font-weight: 400; }
+.hero-slogan { margin: var(--s1) 0 0; font-size: var(--fs-h4); line-height: 1.25; font-weight: 400; letter-spacing: -0.02em; }
 
 /* Liquid Glass 胶囊,不加投影。素底:一层很淡的墨色做玻璃体;橙底:白色半透明 + 背后提亮 */
 .hero-cta {
   display: inline-flex; align-items: center; gap: 6px;
-  margin-top: 28px; padding: 11px 18px 11px 22px;
+  margin-top: var(--s3); padding: 11px 18px 11px 22px;
   border-radius: 999px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 9%, transparent), color-mix(in srgb, var(--ink) 4%, transparent) 55%, color-mix(in srgb, var(--ink) 7%, transparent));
   backdrop-filter: blur(14px) saturate(1.8); -webkit-backdrop-filter: blur(14px) saturate(1.8);
   box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.5), inset 0 -1px 0.5px rgba(255, 255, 255, 0.15), inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent);
-  font-size: 16px; line-height: 20px; font-weight: 500;
+  font-size: var(--fs-ui); line-height: 20px; font-weight: 400; letter-spacing: -0.02em;
   transition: background-color 0.2s, scale 0.2s var(--ease);
 }
 .hero-cta:hover { background-color: color-mix(in srgb, var(--ink) 6%, transparent); }
@@ -232,13 +263,20 @@ a { color: inherit; text-decoration: none; }
 
 /* —— 手机:首屏更矮,小物件全部保留、整体缩小,贴边的会伸出屏幕 —— */
 @media (max-width: 720px) {
-  /* 66svh 在真机上显得矮(2026-12-23 用户)→ 80svh,下面还露出「简介」的标题 */
-  .hero { min-height: max(80svh, 520px); padding: 88px 20px 64px; }
-  .hero-title { margin-top: 20px; }
-  .hero-slogan { margin-top: 16px; }
-  .hero-cta { margin-top: 22px; }
+  /* 66svh 在真机上显得矮(2026-12-23 用户)→ 80svh,下面还露出「简介」的标题
+     → 2026-12-25 用户:头图在手机上是不是太高了,看看之前参考的 OpenAI 那页(openai.com/index/lifeval)怎么适配的。实测它的规则:
+        电脑(≥ 768):min-height 80svh,上下内边距 96
+        手机(< 768):min-height clamp(352px, 56svh, 480px),上下内边距 64 —— 占屏高的 56%,再用 352 / 480 两个像素值兜住最矮和最高
+        (375×812 → 455,390×844 → 473,430×932 → 480,375×667 → 374)
+     这里照它的写法(屏高的比例 + 下限 + 上限),数放宽一档:它的头图里只有四行字,这里字的外面还要绕一圈物件,480 以下圈就压到字了。
+     62svh、480 ~ 560:375×812 → 503,真机(工具栏占掉一截,屏高 660 左右)→ 480,大屏 → 560。原来 80svh 是 650 / 530 左右。
+     顺带:手机上圈的横向半径是 47% 屏宽(176),竖向是 36% 首屏高 —— 首屏 490 上下时两个半径差不多,圈是圆的;650 时是竖着的椭圆 */
+  .hero { min-height: clamp(480px, 62svh, 560px); padding: 88px 20px 64px; }
+  .hero-title { margin-top: 6px; }
+  .hero-slogan { margin-top: 10px; }
+  .hero-cta { margin-top: 28px; }
   /* 手机:物件小一号(原来最小是基准的 0.52 倍,在手机上太大、太挤,2026-12-23 用户),不压顶栏靠 Hero.tsx 里把圈压扁、下移(试过把物件层从顶栏下面开始,结果物件被齐齐切掉一截) */
-  .stk { width: calc(var(--s) * 0.44px); }   /* 0.34 在真机上又太小(用户)→ 0.44 */
+  .stk { width: calc(var(--s) * 0.37px); }   /* 0.34 在真机上又太小(用户)→ 0.44;2026-12-26 手机上从 8 件加到 13 件后用户:「手机端头图的元素都要缩小一点」→ 0.37 */
   /* 顶栏胶囊也收小一点 */
   /* 左右边距和下面内容的边距(feed.css 的 --pad)是同一条式子:顶栏的字要和内容左右对齐(2026-12-23 用户:原来写死 20,比内容靠外) */
   .v6-top { padding: 8px clamp(24px, calc(16vw - 36px), 240px); }
@@ -255,3 +293,78 @@ a { color: inherit; text-decoration: none; }
 }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* —— 2026-12-25 全页评审后补的几条全站规则 —— */
+/* 键盘焦点:全站一种(之前只有两处自己写了,其余是浏览器默认的橙色细框) */
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+.hero-cta:focus-visible, .foot-mail:focus-visible { border-radius: 999px; }
+/* 切深浅色:整页一起淡过去(View Transition),不再是首屏先变、下面慢半拍 */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.32s; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+/* 锚点跳过来时让开顶栏 */
+/* 从顶栏、「项目」点过来:目标不被固定的顶栏压住。只写这一处(原来三处各写各的:84 / 96 / 60) */
+html { scroll-padding-top: 84px; }
+/* 大标题里的像素字(HeroSpread.tsx 的 px):高度取大写字高,坐在基线上 */
+.role-word .ch .px { display: block; height: 0.74em; width: auto; margin-top: 0.23em; overflow: visible; }
+/* 最长的是 Motion Designer(15 个字):字高跟着屏宽封顶(6.4vw),窄屏上一行放得下,又不至于缩得太小;在行里上下居中 */
+.role-word .ch .px { --pxh: min(0.74em, 6.4vw); height: var(--pxh); margin-top: calc((1.2em - var(--pxh)) / 2); }
+.role-word .ch .px-sp { display: inline-block; width: calc(var(--pxh, 0.74em) * 0.5); --pxh: min(0.74em, 6.4vw); }
+/* 窄屏:两个词的身份(UI Designer / Motion Designer / Vibe Coder)在空格处换行(2026-12-26 用户:「要不要判断换行?」)——
+   一行放 15 个像素字要缩到很小;换成两行,字高回到和电脑同一个比例(0.74em)。窗口的高度跟着当前这个词是一行还是两行变 */
+@media (max-width: 720px) {
+  .role-word { text-align: center; }
+  /* 只有一行放不下的才换行(Motion Designer,15 个字);UI Designer、Vibe Coder 一行放得下就不拆 —— 用户:「UI / Designer」拆成两行不好看 */
+  .role-word .ch.sp.br { display: block; height: 0; }
+  .role[data-two] { height: 2.4em; }
+  .role { transition: width 0.5s var(--ease), height 0.5s var(--ease); -webkit-mask-image: none; mask-image: none; }
+  .role-word .ch .px { --pxh: min(0.74em, 11vw); }
+}
+
+/* 像素字的质感(HeroSpread.tsx px()):面是略灰的字色(留出高光的余地),底下的厚度是压暗的同色 */
+.role-word .ch .px .px-top { fill: color-mix(in srgb, currentColor 88%, #7d8494); }
+.role-word .ch .px .px-ex { fill: color-mix(in srgb, currentColor 42%, #3a3f4c); }
+/* 像素字参差:每个字自己的字高倍数 --k、字后的间距 --gap(字高的倍数)、高低 --rise(HeroSpread.tsx 给) */
+.role-word .ch .px {
+  height: calc(var(--pxh) * var(--k, 1));
+  margin-top: calc((1.2em - var(--pxh) * var(--k, 1)) / 2 + var(--pxh) * var(--rise, 0));
+  margin-right: calc(var(--pxh) * var(--gap, 0));
+}
+/* 带颜色的那几个字:面用纯色(不掺灰,不然发乌),厚度是深一档的同色 */
+.role-word .ch .px.tint .px-top { fill: currentColor; }
+.role-word .ch .px.tint .px-ex { fill: color-mix(in srgb, currentColor 74%, #000); }
+
+/* —— 像素标题:两行、放大(HeroSpread.tsx 的 rows();2026-12-26 用户)——
+   基准字高 --pxh:电脑 0.95em(约 76;原来 0.74em),窄屏跟屏宽(最长的一行 Designer 八个字放得下)。每行的字高再乘这一行的倍数 --rk。
+   窗口的宽高都跟着当前这个词走(量出来的);不再用窗口裁字(大小不齐的字会被切),换词时字还是各自上下滑 + 淡入淡出 */
+.role { height: auto; overflow: visible; -webkit-mask-image: none; mask-image: none; transition: width 0.5s var(--ease), height 0.5s var(--ease); }
+.role-word { top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; line-height: 0; padding: 0; }
+.role-word:not(.cur) { pointer-events: none; }
+.role-word .prow { display: flex; align-items: center; justify-content: center; height: calc(var(--pxh) * var(--rk, 1) * 1.42); --pxh: min(0.95em, 8.6vw); }      /* 窄屏封顶 8.6vw(原来 10.4):最宽的一行约占屏宽六成,不贴左右两边的物件(2026-12-26 用户) */
+.role-word .ch .px {
+  --pxh: inherit;
+  height: calc(var(--pxh) * var(--rk, 1) * var(--k, 1));
+  margin-top: 0; translate: 0 calc(var(--pxh) * var(--rk, 1) * var(--rise, 0));
+  margin-right: calc(var(--pxh) * var(--rk, 1) * var(--gap, 0));
+}
+@media (max-width: 720px) { .role-word .ch .px { --pxh: inherit; } }
+.role-word .ch .px-sp { width: calc(var(--pxh) * var(--rk, 1) * 0.55); --pxh: inherit; }
+/* 大字往下渐隐一点,有上实下虚的层次(2026-12-26 用户:「大字增加底部渐变过渡的层次感」):每一行各自往下淡一点。
+   第一遍从三成高度开始淡到四成,用户:「太多了」→ 只在下半截淡到七成,用户:「看不出来了」→ 取中间:从四成高度开始淡到五成;用户:「区域再往下一点」→ 从六成高度才开始淡 */
+/* 2026-12-26 用户最后:「大标题不要加渐变过渡了」→ 去掉,字从上到下一样亮 */
+/* 第一行小字和两行大字之间留开(大字高低不齐,最高的字会往上顶) */
+.hero-title { margin-top: 20px; }
+/* 换词时新旧两个词叠在一起、看着乱(2026-12-26 用户:「切到 writer 时,有点乱」)—— 两行的词和一行的词都居中在同一处,旧的字还没走完新的就上来了。
+   现在:旧的字很快退掉(0.18 秒内淡出,几乎不错开),新的字等它退完(0.2 秒后)再一个个上来 */
+.role-word.cur .ch { transition: transform 0.55s var(--ease) calc(0.2s + var(--ci) * 40ms), opacity 0.28s ease calc(0.2s + var(--ci) * 40ms); }
+.role-word.out .ch { transform: translateY(-45%); transition: transform 0.22s ease-in calc(var(--ci) * 8ms), opacity 0.16s ease calc(var(--ci) * 8ms); }
+@media (prefers-reduced-motion: reduce) { .role-word.cur .ch, .role-word.out .ch { transition-duration: 0.01s; transition-delay: 0s; } }
+/* 橙色头图上的像素标题(2026-12-26 用户:「橙色背景上的标题颜色调一下」)——
+   黑底那套放到橙底上:白字掺的灰发脏、厚度是冷灰;带色的字里橙色直接融进底里,蓝 / 绿和橙底打架。
+   橙底上:字面纯白,厚度是深一档的橙棕(像从底里长出来);带色的字换成橙底上站得住的四个:深棕黑、深蓝、奶黄、墨绿 */
+.v6:not([data-hero="plain"]) .role-word .ch .px .px-top { fill: #fff; }
+.v6:not([data-hero="plain"]) .role-word .ch .px .px-ex { fill: #B4470F; }
+.v6:not([data-hero="plain"]) .role-word .ch .px.tint .px-top { fill: currentColor; }
+.v6:not([data-hero="plain"]) .role-word .ch .px.tint .px-ex { fill: color-mix(in srgb, currentColor 70%, #000); }
+.v6:not([data-hero="plain"]) .role-word .ch .px.t0 { color: #2A1206 !important; }
+.v6:not([data-hero="plain"]) .role-word .ch .px.t1 { color: #2140E8 !important; }
+.v6:not([data-hero="plain"]) .role-word .ch .px.t2 { color: #FFE680 !important; }
+.v6:not([data-hero="plain"]) .role-word .ch .px.t3 { color: #0F5A3A !important; }
