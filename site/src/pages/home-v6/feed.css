@@ -708,3 +708,7 @@ html:not([data-fx="on"]) .work, html:not([data-fx="on"]) .work.lit { --lit: 0; t
 /* 关闭时淡出(和淡入一样 0.25s) */
 .zoom.out { animation: zoom-out 0.25s ease forwards; pointer-events: none; }
 @keyframes zoom-out { to { opacity: 0; } }
+/* 2026-12-31 用户发来一条设计小技巧让照着调(x.com/alexabraham/status/2138323311671337395):文字压在圆角容器上方时,往里收一点才显得对齐,缩进 ≈ 圆角 / 3。
+   → 作品的日期 / 标题 / 简介(压在圆角封面上面)左右各往里收 --rad / 3(圆角 64 时约 21,32 时约 11)。
+   这改掉了 2026-12-23「文字和图左边对齐、同宽」那条。三栏(简介 / 经历 / 项目)下面是线不是圆角容器,没动 —— 所以它们的左边现在比作品文字靠外一点(Claude 的取舍) */
+.work-head { padding-inline: calc(var(--rad) / 3); }

@@ -21,6 +21,7 @@ const ARTICLE_SLUGS = fs
 const ALL_ENTRIES: Record<string, string> = {
   index: resolve(ROOT, 'index.html'),
   classic: resolve(ROOT, 'classic.html'), // 旧版首页,与新首页互不穿插(2026-10-23)
+  v6: resolve(ROOT, 'v6.html'), // 首页 V6:单独地址 /v6.html,首页不链过去(2026-12-31 用户:推到 main,V6 放在单独地址)
   blog: resolve(ROOT, 'blog.html'),
   archive: resolve(ROOT, 'archive.html'),
   ...Object.fromEntries(
