@@ -20,6 +20,7 @@ const ARTICLE_SLUGS = (fs.existsSync(resolve(ROOT, 'writing')) ? fs.readdirSync(
 const ALL_ENTRIES: Record<string, string> = {
   index: resolve(ROOT, 'index.html'),
   classic: resolve(ROOT, 'classic.html'), // 旧版首页,与新首页互不穿插(2026-10-23)
+  v6: resolve(ROOT, 'v6.html'), // 首页 V6:单独地址 /v6.html,首页不链过去(2026-12-31 用户:推到 main,V6 放在单独地址)
   blog: resolve(ROOT, 'blog.html'),
   archive: resolve(ROOT, 'archive.html'),
   ...Object.fromEntries(
@@ -32,7 +33,8 @@ const entries = Object.fromEntries(
 
 /* 线上只有首页(2026-11-03 用户:文章整个不上线)。文章、Blog、Archive、旧版首页只在本地测试版(dev)里看,
    素材和正文都在 .gitignore 里、不进仓库;build 只打首页 */
-const BUILD_ENTRIES = { index: entries.index };
+/* 2026-12-31 用户:V6 推到 main,放在单独地址 → 多打一个 /v6.html(首页不链过去;它的两个新作品和网易那几条只在本机,线上没有) */
+const BUILD_ENTRIES = { index: entries.index, v6: entries.v6 };
 
 /* dev 下由 Vite 处理(而非回落到 docs/ 旧文件)的 URL 路径 */
 const ENTRY_PATHS = new Set(

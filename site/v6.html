@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>同容 · VibeUX</title>
+<!-- 还是预览稿:不让搜索引擎收录(Claude 加的,正式替换首页时删掉) -->
+<meta content="noindex" name="robots"/>
+<!-- V6 首屏草稿(2026-12-23):居中排版 + 身份上下翻词 + 四周散开的 3D 小物件,参考 tabletop.google/about。
+     独立页面,不影响线上首页。2026-12-31 起接进构建入口,线上地址 /v6.html,首页不链过来 -->
+<link href="favicon-mark.svg?v=2" rel="icon" type="image/svg+xml"/>
+<!-- 首绘前应用手动选过的深 / 浅色(没选过就跟系统),和「背景环境光 + 装饰元素」那枚开关(默认关,开过才写) -->
+<script>try{var t=localStorage.getItem('v6-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;if(localStorage.getItem('v6-fx')==='on')document.documentElement.dataset.fx='on'}catch(e){}</script>
+</head>
+<body>
+<div id="app"></div>
+<script src="/src/pages/home-v6/main.tsx" type="module"></script>
+</body>
+</html>
