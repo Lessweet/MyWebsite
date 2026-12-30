@@ -45,6 +45,10 @@ site/private/
 /docs/*
 !/docs/CNAME
 !/docs/index.html
+# 首页 V6(单独地址 /v6.html,2026-12-31):页面、它的贴图、图标
+!/docs/v6.html
+!/docs/v6/
+!/docs/favicon-mark.svg
 !/docs/assets/
 !/docs/simple.css
 !/docs/nav-boot.js
