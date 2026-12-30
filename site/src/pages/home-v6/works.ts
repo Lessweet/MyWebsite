@@ -2,7 +2,7 @@
    - 前三条沿用 ../home/works;第二条补上线上版已有的「公益主题 H5」两张图
    - 网易时期的作品只在本机有:数据和图都在 site/private/(.gitignore,不进仓库),文件不在就自动是空的,线上不会出现
    - 最后一条「运营视觉活动设计」照线上版(main)补上 */
-import { WORKS as BASE, type Work as BaseWork } from '../home/works';
+import { WORKS as BASE, type Work as BaseWork } from './base-works';
 
 /* brief:V6 用的短简介(2026-12-25 用户:作品简介控制在 2 行以内,放到标题下方)。
    电脑上文字栏 616 宽,两行大约 75 个汉字 —— 原来的简介有三四行,这里各压成一两句;原文没有动,还在 ../home/works 和 site/private 里(线上版在用)。
