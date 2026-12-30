@@ -712,3 +712,10 @@ html:not([data-fx="on"]) .work, html:not([data-fx="on"]) .work.lit { --lit: 0; t
    → 作品的日期 / 标题 / 简介(压在圆角封面上面)左右各往里收 --rad / 3(圆角 64 时约 21,32 时约 11)。
    这改掉了 2026-12-23「文字和图左边对齐、同宽」那条。三栏(简介 / 经历 / 项目)下面是线不是圆角容器,没动 —— 所以它们的左边现在比作品文字靠外一点(Claude 的取舍) */
 .work-head { padding-inline: calc(var(--rad) / 3); }
+/* 随后用户:「那三段要和 Feed 的文字区域左右对齐」→ 三栏(简介 / 经历 / 项目)左右也各往里收 --rad / 3,和作品的日期 / 标题 / 简介同一条左边、同一条右边。
+   三栏下面那条横线还是和图同宽 */
+.facts { box-sizing: border-box; padding-inline: calc(var(--rad) / 3); }
+/* 三栏往里收了以后,1050 ~ 1099 这一段三栏排不下(有一行会折)→ 横版 / 竖版的分界从 1050 挪到 1100:1050 ~ 1099 也用竖版 */
+@media (min-width: 1050px) and (max-width: 1099px) {
+  .facts { grid-template-columns: 1fr; row-gap: 48px; }
+}
