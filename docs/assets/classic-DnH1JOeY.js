@@ -1,4 +1,4 @@
-import{j as r,r as g,c as je}from"./index-BOwIwFzp.js";import{u as ke,a as Pe,I as Ne}from"./hooks-D4g80qpw.js";import{B as Oe}from"./BlogPage-CcvP2hBz.js";import{A as Be}from"./ArchivePage-Buj1G8jV.js";import"./articleShell-BjwCpdxn.js";import"./index-DjOYTj-_.js";const qe=`
+import{j as r,r as g,c as je}from"./index-BOwIwFzp.js";import{u as ke,a as Pe,I as Ne}from"./hooks-D4g80qpw.js";import{B as Oe}from"./BlogPage-B9fYiOFo.js";import{A as Be}from"./ArchivePage-Buj1G8jV.js";import"./articles-BTDN_8UC.js";import"./articleShell-BT-EjspO.js";import"./index-DjOYTj-_.js";const qe=`
 attribute vec2 aPos;
 attribute vec2 aUV;
 varying vec2 vUV;
