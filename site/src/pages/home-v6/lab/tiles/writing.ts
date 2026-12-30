@@ -1,4 +1,7 @@
-import { ARTICLES } from '../../../../content/articles';
+/* 文章数据只在本机有(线上不放文章,site/src/content/ 不进 main 的仓库)→ 有就读,没有就是空的,和 works.ts 读 private/ 一个办法(2026-12-31)。
+   这一片是被否掉的备查版(?hero=lab / ?hero=mark),线上没有文章时它是空的 */
+type Art = { title: string; date: string; excerpt: string; cardCover?: string; draft?: boolean; unlisted?: boolean };
+const ARTICLES: Art[] = (Object.values(import.meta.glob('../../../../content/articles.ts', { eager: true }))[0] as { ARTICLES?: Art[] } | undefined)?.ARTICLES ?? [];
 import type { Tile } from '../runtime';
 
 /* Writing:公众号最近几篇的真封面 + 真标题,一篇一篇换(封面叠化,标题的字一个一个升上来)。
