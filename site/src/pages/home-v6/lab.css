@@ -4,7 +4,7 @@
 .hero.lab {
   /* 左边距 = 下面内容区到屏幕边的距离(和 feed.css 的 --pad / --slide / --gut 是同一组式子):首屏的字和下面三栏左边对齐 */
   --pad: clamp(24px, calc(16vw - 36px), 240px);
-  --gut: calc((100vw - min(960px, calc(100vw - 2 * var(--pad)))) / 2);
+  --gut: calc((100vw - min(1280px, calc(100vw - 2 * var(--pad)))) / 2);
   --edge: clamp(20px, 4vw, 48px);                     /* 顶栏左右的边距:试片板的右边贴它,不贴内容区 —— 板子是往屏幕外排的 */
   /* 一格的边长:跟着首屏宽走;屏幕矮的时候按高度封顶,三行加起来不把首屏撑过 80svh */
   --cell: clamp(104px, min(12.2cqw, calc((80svh - 188px) / 3)), 200px);

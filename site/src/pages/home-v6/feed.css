@@ -5,9 +5,13 @@
      试过把图加到 1160,用户:中间这块太宽了 → 图是 960 */
   /* 左右留白:手机 24,越宽越多(885 宽约 106,1440 宽 240)。留白里要放每个作品的背景装饰,所以比以前宽(以前最多 48。2026-12-23 用户) */
   --pad: clamp(24px, calc(16vw - 36px), 240px);
-  --slide: min(960px, calc(100vw - 2 * var(--pad)));   /* 整页一个宽度:三栏、作品文字、图都是它 */
+  /* 2026-12-30 用户:没有二级页,图必须看得清 →「大屏上把内容栏加宽(960 → 1280 左右)试试」。试验中;同一个数在 lab / mark / spread / banner / foot.css 里也有,要一起改。
+     左右留白 --pad 没动,所以 1440 宽的屏上内容栏约 1050,1920 宽才到 1280 */
+  --slide: min(1280px, calc(100vw - 2 * var(--pad)));   /* 整页一个宽度:三栏、作品文字、图都是它 */
   --gut: calc((100vw - var(--slide)) / 2);   /* 内容到屏幕边的实际距离 */
-  --rad: clamp(32px, calc(var(--slide) * 0.084), 80px);
+  /* 2026-12-30 用户:「图片不是分了各种大小的吗?但是它们的圆角又不一致了」→ 整行的大图、两列的小图、封面墙、类型卡片全用这一个圆角 --rad。
+     原来每张按自己的宽度 × 0.084 算(大图 80、小图 43);统一以后取中间的一档(最大 64 —— 80 放在两列的小图上太圆。这个数是 Claude 定的) */
+  --rad: clamp(32px, calc(var(--slide) * 0.05), 64px);
   --wide: var(--slide);
   --col: var(--slide);   /* 文字和图左边对齐、同宽(2026-12-23 用户最后定的;之前是从圆角弯完的地方开始,缩进 0.65 个圆角) */
   display: flex; flex-direction: column;
@@ -38,6 +42,8 @@
    · 正文、项目名、年份都和标题同色(原来整栏是灰的,2026-12-23 用户:左右的文字用一个颜色 —— 现在还是一个颜色,只是不灰了)
    · 标题到正文 12(--s1),和作品标题到它的简介一样 */
 /* 2026-12-26 同一天用户看过上面那版后:「三栏改回来:栏名和正文都是 16,正文还是灰的」→ 改回。上面那段留作记录,别再把栏名放大 */
+.facts-ic { display: block; width: 64px; height: 64px; margin: 0 0 var(--s2); color: var(--ink); }
+@media (max-width: 720px) { .facts-ic { width: 48px; height: 48px; } }
 .facts h2 { margin: 0 0 var(--s1); font: inherit; letter-spacing: inherit; color: var(--ink); }
 /* 两端对齐:中英文混排时英文单词整个换行,右边会参差不齐(手机上很明显,2026-12-23 用户),两端对齐后每行右边都到头,最后一行除外 */
 .facts p { margin: 0; text-align: justify; }
@@ -170,6 +176,9 @@
 }
 .wall-scene {
   position: absolute; inset: 0;
+  /* 2026-12-30 用户:5 行 × 5 列全露出来「大屏上露出的太多了、太吓人了」→ 整面墙放大 1.4 倍,网格不动,只是看到的范围小:
+     中间三行完整,最上最下两行各露一条边;左右各一张完整的,再外面一列露小半 */
+  scale: 1.4;
   perspective: 80cqw;
   transform-style: preserve-3d;
 }
@@ -177,15 +186,16 @@
 .wall-card {
   /* 3 行 × 5 列。封面做成 5:4 的高卡片(参考图里也是接近方的),3 行正好顶满卡片上下沿,上下两行各被裁掉一点点:
      横向每格 21.5°(≈23.3cqw),纵向每格 18.7°(≈20.2cqw) */
-  --w: 21cqw; --R: 62cqw;
+  /* 2026-12-30 用户:封面不能裁 → 卡片就是封面的 2.35:1;5 行 × 5 列,纵向每格 10.5°(≈11.4cqw),5 行正好顶满上下沿 */
+  --w: 22.4cqw; --R: 62cqw;
   position: absolute; left: 50%; top: 50%;
-  width: var(--w); aspect-ratio: 5 / 4;   /* 公众号封面是 2.35:1,旧封面 16:9,取中间值两头都少裁一点 */
-  margin: calc(var(--w) * -0.4) 0 0 calc(var(--w) * -0.5);
+  width: var(--w); aspect-ratio: 600 / 256;
+  margin: calc(var(--w) * -0.2133) 0 0 calc(var(--w) * -0.5);
   border-radius: 2.4cqw; corner-shape: squircle;   /* 墙里的小封面别太圆(试过 4.4cqw,用户:太圆了);外面大卡片才是大圆角 */
   transform:
     translateZ(var(--R))
     rotateY(calc(var(--c) * 22.7deg + var(--tx) * 2.5deg))
-    rotateX(calc(var(--r) * -18.7deg + var(--ty) * -1.8deg))
+    rotateX(calc(var(--r) * -10.5deg + var(--ty) * -1.8deg))
     translateZ(calc(var(--R) * -1));
   transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
   animation: wall-bob calc(7s + mod(var(--n), 5) * 1.1s) ease-in-out calc(var(--n) * -0.9s) infinite alternate;
@@ -238,16 +248,24 @@
 .cov-grid { display: grid; grid-template-columns: 1fr; gap: var(--cg); }
 .cov-item {
   margin: 0; aspect-ratio: 16 / 9;
-  border-radius: clamp(32px, calc(var(--cov) * 0.084), 80px); corner-shape: squircle;
+  border-radius: var(--rad); corner-shape: squircle;
   background: var(--fill);
   overflow: hidden;
 }
-.cov-item img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+.cov-item img, .cov-item video { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
 /* 两列从 900 宽开始,不是从 721:再窄的话内容栏只有六百来宽,分成两列每张不到 300,比手机上的一张(327)还小 */
 @media (min-width: 900px) {
   .cov { --cov: calc((var(--slide) - var(--cg)) / 2); }
   .cov-grid { grid-template-columns: 1fr 1fr; }
-  .cov-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; --cov: var(--slide); }
+  /* 2026-12-30 用户:「每个作品第一张占满整行,其余两列」试试。原来是前两张一个网格、其余的另一个网格,第一张占满以后第二张要和第三张并排,
+     所以两列时把里面几层都摊平(display: contents),.cov 自己当网格;哪张占满整行由 Feed.tsx 标 .full(第一张;剩下的是单数时最后一张也占满) */
+  /* 2026-12-30 试过文字每边缩进 0.65 个圆角(「从圆角的结束线开始排文字」),三栏也跟着缩 → 用户:「还是改回来吧,不要强行缩进去了」。文字和图左右对齐,别再缩 */
+  .cov:not(.cov-pair) { display: grid; grid-template-columns: 1fr 1fr; gap: var(--cg); }
+  .cov:not(.cov-pair) :is(.cov-grid, .cov-more, .cov-more > div) { display: contents; }
+  .cov-item.full { grid-column: 1 / -1; --cov: var(--slide); }
+  /* 同日用户:「公众号 AI 设计内容的封面排版规则,怎么总是没有遵循规则呢」—— 它是封面墙 + 类型卡片两块,之前单独左右并排。
+     按同一条规则走:第一张占满;剩下一张是单数,也占满 → 两块各占一整行 */
+  .cov-pair .cov-grid > * { grid-column: 1 / -1; --cov: var(--slide); }
   /* 2026-12-26 用户:「电脑上封面默认展示完整、不要展开收起」→ 两列时全部摊开,没有按钮;展开 / 收起只在一列(手机)时有 */
   .cov .cov-more { grid-template-rows: 1fr; transition: none; }
   .cov .cov-more .cov-item { opacity: 1; translate: none; transition: none; }
@@ -292,7 +310,8 @@
 @media (max-width: 720px) {
   /* 小字手机和电脑一样大,都是 16(2026-12-24 用户:去掉「电脑比手机大 2 号」的规则) */
   .work-head { --ha: 24px; --hb: 24px; }   /* 2026-12-26 用户:手机上这三段(日期 / 标题 / 简介)看着挤 → 和电脑一样 24(原来 16) */
-  .work-head h2 { font-size: 24px; letter-spacing: -0.02em; line-height: 1.2; }   /* 大字随屏幕缩、小字两端都是 16:试过全部和电脑一样,手机上太满,改回(2026-12-24 用户) */
+  /* 2026-12-30 用户:「这个字号是多少?手机上好像很大?」—— 电脑缩到 22 ~ 26 以后,手机还留着 24,反而比电脑窄窗口时大。手机 24 → 20(规则里有的一档,比正文 16 大一档) */
+  .work-head h2 { font-size: 20px; letter-spacing: -0.02em; line-height: 1.2; }   /* 大字随屏幕缩、小字两端都是 16:试过全部和电脑一样,手机上太满,改回(2026-12-24 用户) */
 
   /* 封面墙:手机上中间那格只有七十来像素宽,名字胶囊(字不能再小)比它宽,会压到左右两张封面上(2026-12-23 用户)。
      试过只把中间一行的封面往两边推开,用户:不能破坏网格本身的结构。
@@ -431,3 +450,261 @@ html:not([data-fx="on"]) .work, html:not([data-fx="on"]) .work.lit { --lit: 0; t
 .facts, .work-sum { font-size: var(--fs-ui); line-height: 1.7; font-weight: 400; letter-spacing: -0.01em; }
 .facts h2 { line-height: 1.5; }
 /* 字重:同一天试过把所有 16 的字改成 300(并把苹方排在最前,让中英文粗细一致),用户看后:「字重还是全部改成默认的吧」→ 全部回到 400、原来的字体。别再改细 */
+
+/* —— 公众号:封面类型(2026-12-30 用户)。排在封面墙下面、和它同宽同高的一张卡,中间不留缝地分成左右两半(照用户给的参考图):
+   左半 = 一个背景(当前封面糊开的颜色)+ 一列大字上下滚,当前那个最亮;右半 = 深色背景 + 这一类的封面,有动效成片的放动效 —— */
+@property --c1 { syntax: "<color>"; inherits: true; initial-value: #5b8fd6; }
+@property --c2 { syntax: "<color>"; inherits: true; initial-value: #14233b; }
+.ctype {
+  container-type: inline-size; transition: --c1 0.7s ease, --c2 0.7s ease;
+  position: relative; display: grid; grid-template-columns: 1fr 1fr;
+  aspect-ratio: 16 / 9; overflow: hidden;
+  border-radius: var(--rad); corner-shape: squircle;
+  background: #0A0B0F; color: #fff;
+  outline: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); outline-offset: -1px;
+}
+.ctype-pick { --row: clamp(23px, 7.2cqw, 64px); position: relative; overflow: hidden; background: var(--c1); }
+/* 和封面墙并排时,两张的圆角都跟其它作品的图一样(按卡宽算) */
+.cov-pair .wall, .cov-pair .ctype { border-radius: var(--rad); }
+.ctype-list { position: absolute; z-index: 1; inset: 0; margin: 0; padding: 0; list-style: none; }
+.ctype-list li {
+  position: absolute; left: 0; right: 0; top: 50%; height: var(--row); margin-top: calc(var(--row) * -0.5);
+  display: flex; align-items: center; justify-content: center; white-space: nowrap; cursor: pointer;
+  font-size: clamp(12px, 3.4cqw, 28px); line-height: 1.2; font-weight: 500; letter-spacing: -0.01em;
+  translate: 0 calc(var(--d) * var(--row)); opacity: calc(var(--o) * 0.6);
+  transition: translate 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+}
+/* 当前那一项:玻璃胶囊(用户:「还是用你刚刚实现的 glass 样式,然后是居中的」) */
+/* 当前那一项:Liquid Glass 胶囊(用户:「选中按钮你没有体现 liquid glass 材质」)—— 和「展开」按钮 / 首屏「查看作品」同一种料:
+   面上一层由亮到淡再回亮的白、上沿一道高光、下沿一道弱的反光、一圈细边,后面的底色糊开并提饱和;不加投影 */
+.ctype-list li span { position: relative; display: flex; padding: 0.42em 0.95em; border-radius: 99px; transition: background-color 0.4s ease, box-shadow 0.4s ease; }
+.ctype-list li.on { opacity: 1; }
+.ctype-list li.on span {
+  /* 用户:「Liquid Glass 的那个不要加投影」—— 原来下沿有一圈往里晕开的亮光,看着像投影,去掉;只留面上的淡白、上沿一道高光和一圈细边,都是贴边的硬线 */
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.12) 55%, rgb(255 255 255 / 0.18));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 -1px 0 rgb(255 255 255 / 0.22), inset 0 0 0 1px rgb(255 255 255 / 0.26);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6) brightness(1.08); backdrop-filter: blur(14px) saturate(1.6) brightness(1.08);
+}
+.ctype-view { position: relative; overflow: hidden; background: var(--c2); }
+.ctype-view img, .ctype-view video {
+  /* 用户:「右边的封面用的是什么比例?感觉特别扁」—— 原来是公众号头图的 2.35:1;改成 16:9 居中裁(他的封面本来就按「16:9 居中裁、核心内容收在正中」设计的安全区) */
+  position: absolute; left: 10%; top: 50%; width: 80%; height: auto; aspect-ratio: 16 / 9; translate: 0 -50%; object-fit: cover;
+  border-radius: 1.4cqw; opacity: 0; scale: 0.97;
+  transition: opacity 0.5s ease, scale 0.6s cubic-bezier(0.22, 1, 0.36, 1); user-select: none; -webkit-user-drag: none;
+}
+.ctype-view .on { opacity: 1; scale: 1; }
+/* 2026-12-30 用户:「类型卡片得永远是左右的」—— 手机上也是左右两半、16:9,不改成上下(之前手机是上封面下列表);字和行高按卡宽缩,最小 12 */
+/* 2026-12-30 用户:「这里的也是不要用纯色」→ 先试了垫 mp-cover 那套颗粒流体底 →「不好看啊」「这里不太适合用那种,这里适合从上到下比较有秩序感的渐变」
+   → 两半各一条从上到下的线性渐变:还是每类一个颜色,上面亮一点、下面深一点,没有纹理 */
+/* 随后用户给了两张参考图(浅色天空一样的渐变,最底下压一条深色):「这个渐变其实应该是这种感觉:底部会比较沉淀的感觉」
+   → 上面大半是很浅的色、中间偏暖发白、往下颜色才浓起来,最底下沉一条深色(略带弧度,像地平线)。颜色由每类的色相 --h 算,切换时色相过渡。
+   左半是浅的(字因此改成深色、选中的是白玻璃);右半是同一个结构的深色版(两半还是两个背景)。具体的明度 / 浓度是 Claude 调的 */
+@property --h { syntax: "<number>"; inherits: true; initial-value: 215; }
+.ctype { transition: --h 0.8s ease; }
+/* 随后用户(贴了底边的放大图):「你这个底部处理得不太好」—— 原来底下那条深色是另叠的一层椭圆,上沿是一道硬边,像贴了一条黑带。
+   去掉那层,深色并进同一条渐变里,从颜色最浓的地方慢慢沉下去(按 oklch 过渡,中间不发灰) */
+/* 2026-12-30 用户(贴了封面墙和这张卡的对比图):「liquid glass 材质怎么还是不对?它应该跟上面封面图中间的那个 liquid glass 是一样的」
+   → Claude 为了让玻璃显出来,把左半的底压深、字改白 → 用户:「你怎么把底部的背景又改掉了,应该是这样子的呀,改回来」
+   —— 左半的浅色渐变(上浅、中间发白、底下沉深)是用户定的,不许为了胶囊去动它;字是深色。玻璃只能在胶囊自己身上做 */
+.ctype-pick {
+  color: oklch(0.3 0.07 var(--h));
+  /* 2026-12-30 用户:「每个渐变都是一棱一棱的,不够过渡自然」—— 原来只有 6 个色标、之间走直线,每个色标处变化的快慢突然一折,眼睛看到的就是一道棱。
+     还是那 6 个关键色(上浅 / 40% 发白 / 往下变浓 / 底下沉深),中间用平滑曲线补成 29 个色标,拐弯处是圆的。要调颜色改关键色再重算,别手改这一串 */
+  background: linear-gradient(180deg in oklch, oklch(0.840 0.070 var(--h)) 0.0%, oklch(0.849 0.067 calc(var(--h) + 4.8)) 3.6%, oklch(0.858 0.063 calc(var(--h) + 10.2)) 7.1%, oklch(0.869 0.059 calc(var(--h) + 16.0)) 10.7%, oklch(0.880 0.055 calc(var(--h) + 22.0)) 14.3%, oklch(0.890 0.051 calc(var(--h) + 27.8)) 17.9%, oklch(0.900 0.047 calc(var(--h) + 33.4)) 21.4%, oklch(0.909 0.043 calc(var(--h) + 38.6)) 25.0%, oklch(0.917 0.040 calc(var(--h) + 43.0)) 28.6%, oklch(0.924 0.037 calc(var(--h) + 46.5)) 32.1%, oklch(0.928 0.036 calc(var(--h) + 48.9)) 35.7%, oklch(0.930 0.035 calc(var(--h) + 50.0)) 39.3%, oklch(0.927 0.036 calc(var(--h) + 48.0)) 42.9%, oklch(0.916 0.042 calc(var(--h) + 41.2)) 46.4%, oklch(0.899 0.050 calc(var(--h) + 31.2)) 50.0%, oklch(0.877 0.060 calc(var(--h) + 20.1)) 53.6%, oklch(0.852 0.071 calc(var(--h) + 9.9)) 57.1%, oklch(0.825 0.082 calc(var(--h) + 2.6)) 60.7%, oklch(0.798 0.091 var(--h)) 64.3%, oklch(0.767 0.100 var(--h)) 67.9%, oklch(0.731 0.111 var(--h)) 71.4%, oklch(0.690 0.120 var(--h)) 75.0%, oklch(0.645 0.127 var(--h)) 78.6%, oklch(0.598 0.130 var(--h)) 82.1%, oklch(0.544 0.127 var(--h)) 85.7%, oklch(0.484 0.120 var(--h)) 89.3%, oklch(0.422 0.110 var(--h)) 92.9%, oklch(0.362 0.097 var(--h)) 96.4%, oklch(0.300 0.080 var(--h)) 100.0%);
+}
+/* 2026-12-30 用户:「选中态的文字颜色现在是纯黑是吗?能根据主题色稍微偏一点、有颜色吗?」—— 原来就是按主题色算的,但太深、颜色太淡(明度 0.3 / 浓度 0.07),看着就是黑。
+   选中那一项提亮一点、颜色加浓(0.4 / 0.16);没选中的不动 */
+.ctype-list li.on { color: oklch(0.4 0.16 var(--h)); }
+/* 胶囊:和 .wall-pill 同一个结构(面上一层上亮中透下回亮的白 + 上沿高光 + 下沿反光 + 一圈细边 + 背后模糊提饱和),
+   数值按浅色底重配:面更透(看得见后面的渐变),边线更亮 */
+.ctype-list li.on span {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.1) 52%, rgba(255, 255, 255, 0.26));
+  -webkit-backdrop-filter: blur(18px) saturate(1.9) brightness(1.04); backdrop-filter: blur(18px) saturate(1.9) brightness(1.04);
+  box-shadow: inset 0 1.5px 0.5px rgba(255, 255, 255, 0.95), inset 0 -1px 0.5px rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.5);   /* 用户:「怎么会有一圈黑色?」—— Claude 在外面加过一圈极淡的深色线想给它厚度,去掉;外面什么都不加 */
+}
+/* 用户:「这个渐变怎么会有一条白色的光的感觉?」「不要加投影」—— 右半原来在下方有一段比上面亮的颜色、再压暗,亮的那段像一道光,卡片下面暗的那段又像投影。
+   改成一路往下变深,中间没有回亮的地方 */
+/* 2026-12-30 用户:「右边背景色感觉你弄得很重很脏」—— 原来明度 0.36 → 0.15、颜色很淡,黄 / 橙这类色相压到这么暗就是一片脏褐色。
+   提到中等明度、颜色加浓(关键色:0% 0.68/0.11、50% 0.6/0.125、85% 0.5/0.12、100% 0.43/0.105),还是一路往下变深、不回亮;同样补成平滑曲线 */
+/* 随后用户:「右边也可以弄一点渐变吧」—— 上一版上下只差一点点、同一个色相,看着像纯色。拉开:上面浅(0.8)、往下变浓变深(到 0.38),色相从上到下带一点偏转(+40 → -12)。
+   关键色:0% 0.8/0.085/+40、42% 0.66/0.125/+14、78% 0.5/0.135/0、100% 0.38/0.11/-12,平滑曲线补成 21 个色标 */
+.ctype-view { background: linear-gradient(180deg in oklch, oklch(0.800 0.085 calc(var(--h) + 40.0)) 0%, oklch(0.784 0.090 calc(var(--h) + 36.8)) 5%, oklch(0.768 0.095 calc(var(--h) + 33.5)) 10%, oklch(0.752 0.101 calc(var(--h) + 30.2)) 15%, oklch(0.736 0.107 calc(var(--h) + 26.9)) 20%, oklch(0.720 0.112 calc(var(--h) + 23.7)) 25%, oklch(0.703 0.117 calc(var(--h) + 20.5)) 30%, oklch(0.686 0.121 calc(var(--h) + 17.6)) 35%, oklch(0.668 0.124 calc(var(--h) + 15.0)) 40%, oklch(0.648 0.126 calc(var(--h) + 12.6)) 45%, oklch(0.628 0.128 calc(var(--h) + 10.6)) 50%, oklch(0.607 0.130 calc(var(--h) + 8.7)) 55%, oklch(0.585 0.132 calc(var(--h) + 6.9)) 60%, oklch(0.562 0.133 calc(var(--h) + 5.2)) 65%, oklch(0.539 0.134 calc(var(--h) + 3.3)) 70%, oklch(0.515 0.135 calc(var(--h) + 1.3)) 75%, oklch(0.490 0.135 calc(var(--h) + -1.0)) 80%, oklch(0.463 0.131 calc(var(--h) + -3.5)) 85%, oklch(0.436 0.124 calc(var(--h) + -6.3)) 90%, oklch(0.408 0.117 calc(var(--h) + -9.2)) 95%, oklch(0.380 0.110 calc(var(--h) + -12.0)) 100%); }
+/* 右半:订阅号消息里的一张头条卡(见 Feed.tsx)。尺寸都按卡宽(cqw)算,手机上等比缩小 */
+.ct-card { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 41cqw; box-sizing: border-box; padding: 1.5cqw; border-radius: 2cqw; background: #fff; color: #1d1d1f; }
+.ct-who { display: flex; align-items: center; gap: 0.9cqw; margin-bottom: 1.2cqw; font-size: 1.45cqw; line-height: 1; }
+.ct-who i { width: 2.6cqw; height: 2.6cqw; border-radius: 50%; background: oklch(0.62 0.13 var(--h)); }
+.ct-who b { font-weight: 600; }
+.ct-stack { position: relative; overflow: hidden; aspect-ratio: 2.35; border-radius: 1cqw; background: #eee; }
+.ctype-view .ct-stack > * { position: absolute; inset: 0; left: 0; top: 0; translate: none; scale: 1; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; border-radius: 0; opacity: 0; transition: opacity 0.5s ease; }
+.ctype-view .ct-stack > .on { opacity: 1; }
+.ct-txt { display: grid; margin-top: 1.3cqw; }
+.ct-txt > div { grid-area: 1 / 1; opacity: 0; transition: opacity 0.4s ease; }
+.ct-txt > .on { opacity: 1; }
+/* 2026-12-30 用户:「有 bug」(卡片底下多出一截空白)—— 九条标题叠在同一格里,格子按最长的那条(两行)留高,一行的标题下面就空了一行。
+   没显示的几条改成浮起来不占高度,卡片跟着当前这条的行数走 */
+.ct-txt { position: relative; }
+/* 随后用户:高度变化要有过程、不要硬切 → 九条全部浮起来,高度由 Feed.tsx 量了写上来,这里加过渡 */
+.ct-txt > div { position: absolute; inset: 0 0 auto 0; }
+.ct-txt { transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) { .ct-txt { transition: none; } }
+.ct-txt p { margin: 0; font-size: 1.7cqw; line-height: 1.4; font-weight: 600; letter-spacing: -0.01em; text-wrap: pretty; }
+.ct-txt small { display: flex; gap: 1.4cqw; margin-top: 0.9cqw; font-size: 1.25cqw; line-height: 1; color: #8a8a8e; }
+.ct-txt small i { font-style: normal; }
+@media (prefers-reduced-motion: reduce) { .ctype-list li, .ctype-pick img, .ctype-view img, .ctype-view video { transition: none; } }
+
+/* 2026-12-30 用户:作品标题「加粗」→ 400 → 600(正文还是 400) */
+.work-head h2 { font-weight: 600; }
+
+/* 2026-12-30 用户:三栏「小标题改成加粗」→ 600 */
+.facts h2 { font-weight: 600; }
+
+/* 2026-12-30 用户:「这个卡片的圆角是平滑圆角吗?」—— 之前不是(普通圆角)。卡片和里面的封面都改成平滑圆角(和其它封面一样的 corner-shape: squircle;不支持的浏览器还是普通圆角)。
+   平滑圆角同样的数值看着更方一点,所以半径略放大:卡 2 → 2.6cqw,封面 1 → 1.3cqw */
+.ct-card { border-radius: 2.6cqw; corner-shape: squircle; }
+.ct-stack { border-radius: 1.3cqw; corner-shape: squircle; }
+
+/* ———— 2026-12-30 类型卡两处改动 ————
+   ① 用户:「右边要不要改成上下在轮毂切换那种感觉?」→ 右半九张卡竖着排成一个轮:当前那张在正中,上下两张各露半截(淡、略小),和左边的字同一条曲线一起滚。
+      每张卡自己一个高度,不再需要给文字区写高度 */
+.ctype-view { --step: 31cqw; }
+.ct-card {
+  translate: -50% calc(-50% + var(--d) * var(--step)); opacity: var(--o); scale: 0.9;
+  transition: translate 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, scale 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ct-card.on { scale: 1; }
+.ctype-view .ct-stack > * { opacity: 1; transition: none; }
+.ct-txt { position: static; display: block; height: auto; transition: none; }
+.ct-txt > div { position: static; }
+@media (prefers-reduced-motion: reduce) { .ct-card { transition: none; } }
+/* ② 左列图标:加过又删了(用户:「icon 不要了,删除吧」),整列还是居中。见 Feed.tsx
+   ③ 光标:写作 skill 里 wireframe 那个 —— 磨砂身子(裁成箭头形)+ 白描边。站在选中胶囊的右下角、从右下往左上指,尖端停在胶囊边缘外侧(那边的站位规矩)。
+      每项都有一个、只有选中的显示;只是装饰,不跟真鼠标。大小是 Claude 定的 */
+.ctype-list li b { position: relative; display: flex; font-weight: inherit; }
+.ct-cur { position: absolute; z-index: 2; left: calc(100% - 0.95em); top: calc(100% - 0.5em); width: 1.5em; height: 1.5em; pointer-events: none; opacity: 0; scale: 0.6; transform-origin: 35% 19%; transition: opacity 0.25s ease, scale 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+/* 磨砂那层(裁成箭头形的 backdrop-filter)在这里裁不干净,会露出一个方块 → 不要那层,身子直接用半透明的白(那边两层叠起来大约是白 60%);底是平滑渐变,看不出差别 */
+.ct-cur svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ct-cur svg path { fill: rgba(255, 255, 255, 0.6); stroke: #fff; stroke-width: 1.55; stroke-linejoin: round; stroke-linecap: round; }
+.ctype-list li.on .ct-cur { opacity: 1; scale: 1; transition-delay: 0.3s; }
+/* ④ 用户:「然后所有文字都加上胶囊样式」→ 九项都套同一个玻璃胶囊(原来只有选中的有)。选中的那个靠不透明、字色更浓和光标来分;
+      没选中的还是按离得远近变淡。胶囊的料和选中的那个完全一样,没另配 */
+.ctype-list li span {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.1) 52%, rgba(255, 255, 255, 0.26));
+  -webkit-backdrop-filter: blur(18px) saturate(1.9) brightness(1.04); backdrop-filter: blur(18px) saturate(1.9) brightness(1.04);
+  box-shadow: inset 0 1.5px 0.5px rgba(255, 255, 255, 0.95), inset 0 -1px 0.5px rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+/* ⑤ 用户(贴了轮的截图):「这个不对啊,是叠在中间图的后面」→ 上一张 / 下一张不是隔开排在上下,而是叠在当前这张的后面:
+      略小一圈、往上 / 往下错出一截,从当前卡的上沿、下沿后面露一条边(像一叠卡)。切换时后面那张滑到前面来。错出多少是 Claude 定的 */
+.ctype-view { --step: 5.4cqw; }
+.ct-card { z-index: 1; scale: 0.88; }
+.ct-card.on { z-index: 2; scale: 1; }
+/* ⑥ 用户(贴了一列胶囊挨在一起的图):「不能贴得这么近,而且中间的大一点,越往上下两边越来越小,近大远小的关系要体现」
+      → 行距拉开;每离中间一格缩小一档(1 / 0.86 / 0.74 / 0.64 / 0.56),格与格的间距也跟着一格比一格收一点(--a 是离中间几格,Feed.tsx 给)。
+      档位和间距的数是 Claude 定的 */
+.ctype-pick { --row: clamp(27px, 8.6cqw, 76px); }
+.ctype-list li {
+  translate: 0 calc(var(--d) * var(--row) * (1 - var(--a) * 0.06));
+  scale: calc(1 - var(--a) * 0.155 + var(--a) * var(--a) * 0.0115);
+  transition: translate 0.55s cubic-bezier(0.22, 1, 0.36, 1), scale 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+}
+/* ⑦ 用户:「这个光标后边是毛玻璃背景吗?」—— 上一版不是(只是半透明的白)。补上真的磨砂层:和写作 skill 里一样,白 40% + 背后模糊,裁成箭头形。
+      裁形用的是沿那条路径取的 72 个点连成的多边形(引用 SVG 裁形 / 蒙版在这里都会露出方块);要改光标形状得重新取点 */
+/* 磨砂层直接裁(clip-path / 蒙版和 backdrop-filter 放在同一个元素上)在这里不生效,会露出方块 → 裁形放在外面一层 em 上,磨砂放在它里面 */
+.ct-cur em { position: absolute; inset: 0; clip-path: polygon(21.4% 10.4%,24.7% 11.4%,28.0% 12.4%,31.3% 13.3%,34.6% 14.3%,37.9% 15.3%,41.2% 16.3%,44.5% 17.3%,47.8% 18.3%,51.1% 19.3%,54.4% 20.3%,57.7% 21.2%,61.1% 22.2%,64.4% 23.2%,67.7% 24.2%,71.0% 25.2%,74.3% 26.2%,77.6% 27.2%,80.9% 28.2%,84.1% 29.3%,86.9% 31.2%,88.9% 34.0%,89.9% 37.3%,89.6% 40.7%,88.3% 43.9%,85.9% 46.4%,82.9% 48.0%,79.7% 49.2%,76.4% 50.4%,73.2% 51.6%,70.0% 52.8%,66.8% 54.0%,63.5% 55.2%,60.8% 57.3%,59.5% 60.5%,58.6% 63.8%,57.7% 67.1%,56.8% 70.4%,56.0% 73.8%,55.1% 77.1%,54.2% 80.4%,52.9% 83.6%,50.7% 86.2%,47.7% 87.9%,44.3% 88.5%,40.9% 87.9%,37.9% 86.2%,35.7% 83.6%,34.3% 80.4%,33.0% 77.3%,31.7% 74.1%,30.4% 70.9%,29.1% 67.7%,27.8% 64.5%,26.5% 61.3%,25.2% 58.1%,23.9% 54.9%,22.6% 51.7%,21.3% 48.5%,20.0% 45.3%,18.7% 42.1%,17.4% 38.9%,16.1% 35.7%,14.8% 32.5%,13.5% 29.3%,12.3% 26.1%,11.0% 22.9%,10.1% 19.6%,10.4% 16.2%,12.1% 13.2%,14.7% 11.0%,18.0% 10.1%); }
+.ct-cur em::before { content: ""; position: absolute; inset: 0; background: rgba(255, 255, 255, 0.4); -webkit-backdrop-filter: blur(12px) saturate(1.25); backdrop-filter: blur(12px) saturate(1.25); }
+.ct-cur svg path { fill: rgba(255, 255, 255, 0.34); }
+/* ⑧ 用户:「卡片的圆角可以更大一点,然后上下再加点模糊」→ 卡片圆角 2.6 → 3.6cqw、里面的封面 1.3 → 2cqw(还是平滑圆角);
+      叠在后面的上一张 / 下一张加一层模糊(像景深里退到后面的东西),滑到前面时模糊跟着化开。数值是 Claude 定的 */
+.ct-card { border-radius: 3.6cqw; filter: blur(0.5cqw); transition: translate 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, scale 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease; }
+.ct-card.on { filter: blur(0); }
+.ct-stack { border-radius: 2cqw; }
+@media (prefers-reduced-motion: reduce) { .ct-card { transition: none; } }
+/* ⑨ 用户:「这个胶囊左右两边的宽度要更大」→ 左右内边距 0.95em → 1.5em(上下不变) */
+.ctype-list li span { padding: 0.42em 1.5em; }
+/* ⑩ 用户(贴了「快讯」比上下两个都窄的图):「中间高亮的这个胶囊的宽度应该要比上下的更宽才对…中间最宽,往上下两边慢慢缩短,但是现在逻辑好像不对」
+      —— 原来胶囊的宽度跟着字数走,两个字的选中时反而比旁边四个字的窄。改成九个胶囊同一个宽度(按四个字算),字居中;
+      这样宽度只由「近大远小」那一档缩放决定:中间最宽,往两边一档比一档窄。
+      同一条消息:「那胶囊要不要也用模糊的效果啊?」→ 加了:离中间越远越糊(每格约 0.07cqw),选中的不糊。模糊的量是 Claude 定的 */
+.ctype-list li span { box-sizing: border-box; min-width: 7.2em; justify-content: center; }
+.ctype-list li { filter: blur(calc(var(--a) * 0.07cqw)); transition: translate 0.55s cubic-bezier(0.22, 1, 0.36, 1), scale 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, filter 0.45s ease; }
+.ctype-list li.on { filter: none; }   /* 选中的不能带 filter(哪怕是 0):带了的话光标的磨砂就采不到胶囊外面的底 */
+@media (prefers-reduced-motion: reduce) { .ctype-list li { transition: none; } }
+/* ⑪ 用户:「高度也得多一点」→ 胶囊上下内边距 0.42em → 0.62em;胶囊高了,行距跟着放大一点,免得又挨上 */
+.ctype-list li span { padding: 0.62em 1.5em; }
+.ctype-pick { --row: clamp(31px, 9.7cqw, 87px); }
+/* ⑫ 黄色那一类(文字字标)单用的一套渐变:结构和别的类一样(左:上浅、中间发白、往下变浓、底下沉下去;右:一路往下变深),
+      但不往暗里压 —— 黄压暗了就是橄榄 / 褐色(用户:「这个颜色怎么这么丑」),所以底下只沉到琥珀色。叠在原来那层渐变上面,切到 / 切走这一类时淡入淡出。
+      关键色见上面 Feed.tsx 的注释旁;色标是平滑曲线补出来的,要调改关键色重算 */
+.ctype-pick::before, .ctype-view::before { content: ""; position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity 0.7s ease; pointer-events: none; }
+.ctype-pick::before { background: linear-gradient(180deg in oklch, oklch(0.930 0.085 100.0) 0.0%, oklch(0.940 0.075 101.6) 4.2%, oklch(0.948 0.067 102.9) 8.3%, oklch(0.954 0.061 103.9) 12.5%, oklch(0.958 0.057 104.7) 16.7%, oklch(0.961 0.054 105.2) 20.8%, oklch(0.963 0.052 105.6) 25.0%, oklch(0.964 0.051 105.8) 29.2%, oklch(0.965 0.050 106.0) 33.3%, oklch(0.965 0.050 106.0) 37.5%, oklch(0.965 0.051 105.9) 41.7%, oklch(0.959 0.061 105.4) 45.8%, oklch(0.950 0.079 104.3) 50.0%, oklch(0.936 0.100 102.9) 54.2%, oklch(0.921 0.121 101.3) 58.3%, oklch(0.906 0.136 99.6) 62.5%, oklch(0.889 0.145 97.8) 66.7%, oklch(0.869 0.153 95.7) 70.8%, oklch(0.846 0.160 93.1) 75.0%, oklch(0.819 0.164 90.2) 79.2%, oklch(0.790 0.165 86.9) 83.3%, oklch(0.754 0.163 82.6) 87.5%, oklch(0.714 0.161 77.7) 91.7%, oklch(0.669 0.157 72.2) 95.8%, oklch(0.620 0.150 66.0) 100.0%); }
+.ctype-view::before { background: linear-gradient(180deg in oklch, oklch(0.900 0.120 104.0) 0.0%, oklch(0.897 0.128 103.4) 5.6%, oklch(0.892 0.135 102.7) 11.1%, oklch(0.886 0.141 101.7) 16.7%, oklch(0.879 0.147 100.7) 22.2%, oklch(0.872 0.152 99.5) 27.8%, oklch(0.864 0.156 98.2) 33.3%, oklch(0.855 0.159 96.8) 38.9%, oklch(0.846 0.161 95.3) 44.4%, oklch(0.835 0.162 93.7) 50.0%, oklch(0.823 0.163 91.7) 55.6%, oklch(0.810 0.164 89.6) 61.1%, oklch(0.795 0.164 87.3) 66.7%, oklch(0.778 0.165 84.8) 72.2%, oklch(0.761 0.165 82.1) 77.8%, oklch(0.740 0.164 79.1) 83.3%, oklch(0.716 0.162 75.7) 88.9%, oklch(0.689 0.159 72.0) 94.4%, oklch(0.660 0.155 68.0) 100.0%); }
+.ctype.warm .ctype-pick::before, .ctype.warm .ctype-view::before { opacity: 1; }
+.ctype.warm .ctype-pick { color: oklch(0.36 0.07 80); }
+.ctype.warm .ctype-list li.on { color: oklch(0.42 0.11 72); }
+.ctype.warm .ct-who i { background: oklch(0.8 0.16 92); }
+/* 2026-12-30 用户(框出三栏,电脑、手机各一张图):「上下间距太多了」→ 三栏上下单用一档小一点的间距 --fgap:96(手机 48),原来和作品之间一样是 144(手机 80)。
+   三段还是一样大(首屏→三栏、三栏→线、线→第一个作品都是 --fgap,见上面 2026-12-23「三栏上下间距一样,线上下间距一样」);作品和作品之间不动。96 是 Claude 定的(两个 48) */
+.feed { --fgap: clamp(48px, 6.67vw, 96px); }
+.facts { margin-top: calc(var(--fgap) - var(--gap)); }
+.facts + .work { margin-top: calc(var(--fgap) * 2 - var(--gap)); }
+.facts + .work::before { top: calc(var(--fgap) * -1); }
+@media (min-width: 821px) and (max-width: 1199px) {
+  .facts { row-gap: var(--fgap); }
+  .facts > div:nth-child(3) { padding-top: var(--fgap); }
+}
+/* 2026-12-30 用户(贴了中等宽度那一档:上面两栏 + 下面「项目」):「为什么要加个竖线」→ 这一档去掉两栏之间的竖线 ——
+   竖线是从电脑三栏那套带过来的,这里已经有横线分上下了,再来一根只隔两栏的竖线是多的。电脑三栏之间的竖线不动 */
+@media (min-width: 821px) and (max-width: 1199px) { .facts > div + div::before { display: none; } }
+/* 2026-12-30 这一档(821 ~ 1199)Claude 试过两种重排:① 1120 以上三栏 + 以下「项目」接在左栏下面 ② 1050 以上三栏 + 以下三组竖排
+   —— 用户:「不行,改回去吧」。所以还是原来的:上面「简介 | 经历」两栏、横线、下面「项目」分两列。只有两栏之间的竖线是去掉的(见上一条)。别再重排这一档 */
+/* 随后用户(贴了「项目」一列排满整行、年份靠右的图):「项目就这样呗」→ 这一档的「项目」不分两列了,一列排下来,四行。其他不动 */
+@media (min-width: 821px) and (max-width: 1199px) { .facts > div:nth-child(3) ul { columns: auto; } }
+/* 2026-12-30 用户:「三段之间任何情况下都不要加分割线」→ 简介 / 经历 / 项目之间的线全去掉:电脑三栏之间的两根竖线、中等宽度那条横线。
+   (三栏和第一个作品之间那条横线不是「三段之间」的,不动。)横线没了以后,中等宽度上下两排之间改成 48,和手机三组上下排的组间距一样(原来线上下各一个 --fgap)。别再加回来 */
+.facts > div + div::before { display: none !important; }
+@media (min-width: 821px) and (max-width: 1199px) {
+  .facts { row-gap: 48px; }
+  .facts > div:nth-child(3) { padding-top: 0; border-top: 0; }
+}
+/* 随后用户:「改成只有横版和竖版吧」→ 中等宽度那套「两栏 + 项目另起」不要了,只剩两种:
+   · 横版(三栏一排):窗口 ≥ 1050。栏间距跟着收:电脑 96、1120 ~ 1199 是 48、1050 ~ 1119 是 32(再窄三栏的字就要折行)
+   · 竖版(三组上下排,组间 48):窗口 ≤ 1049,和手机一样
+   三段之间都没有线(见上一条)。1050 这个断点是 Claude 量出来的 */
+@media (min-width: 1050px) and (max-width: 1199px) {
+  .facts { grid-template-columns: auto auto max-content; column-gap: 48px; row-gap: 0; }
+  .facts > div:nth-child(3) { grid-column: auto; }
+}
+@media (min-width: 1050px) and (max-width: 1119px) { .facts { column-gap: 32px; } }
+@media (min-width: 821px) and (max-width: 1049px) {
+  .facts { grid-template-columns: 1fr; row-gap: 48px; }
+  .facts > div:nth-child(3) { grid-column: auto; }
+}
+
+/* 2026-12-30 用户:「每个图片加上放大模态」(见 Feed.tsx 的 Lightbox)。封面上盖一个透明按钮(整张都能点,鼠标变成放大镜);
+   放大层:近黑的底,图完整显示、最大占屏幕的 94% × 90%,还是平滑圆角;淡入,不做放大缩小的动画(用户不要 hover / 出现时的缩放) */
+.cov-item { position: relative; }
+.cov-zoom { position: absolute; inset: 0; z-index: 1; margin: 0; padding: 0; border: 0; background: none; border-radius: inherit; cursor: zoom-in; }
+.cov-zoom:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+.zoom {
+  position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: rgba(0, 0, 0, 0.9); cursor: zoom-out; overflow: hidden;
+}
+.zoom[open] { display: grid; place-items: center; animation: zoom-in 0.25s ease; }
+.zoom::backdrop { background: none; }
+.zoom img, .zoom video {
+  display: block; max-width: 94vw; max-height: 90dvh; width: auto; height: auto; object-fit: contain;
+  border-radius: clamp(16px, 2.4vw, 40px); corner-shape: squircle; user-select: none; -webkit-user-drag: none;
+}
+.zoom-x {
+  position: absolute; top: 20px; right: 20px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  display: grid; place-items: center; background: rgba(255, 255, 255, 0.14); color: #fff; cursor: pointer;
+}
+.zoom-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+@keyframes zoom-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .zoom[open] { animation: none; } }
+/* 随后用户:「关闭放在图片下面」→ 叉从右上角挪到图的正下方、居中,和图隔 24;图的最大高度让出这一块 */
+.zoom[open] { grid-auto-flow: row; align-content: center; justify-items: center; gap: 24px; }
+.zoom img, .zoom video { max-height: calc(92dvh - 68px - 48px); }
+.zoom-x { position: static; }
+/* 关闭时淡出(和淡入一样 0.25s) */
+.zoom.out { animation: zoom-out 0.25s ease forwards; pointer-events: none; }
+@keyframes zoom-out { to { opacity: 0; } }

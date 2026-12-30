@@ -20,7 +20,7 @@
   --hero-bg: var(--bg);   /* 首屏(波点那块头图)素底时的底色:浅色和页面一样;深色是另一种黑(纯黑,页面是 #131313),见下面 */
   --fs-ui: 16px;
   --fs-h4: clamp(16px, 1.39vw, 20px);      /* 首屏标题上下的两行小字:电脑 20,手机 16 */
-  --fs-h2: clamp(24px, 3.06vw, 44px);      /* 作品标题:电脑 44,手机 24(用户 12-24 定的;12-26 试过 28,当场改回 24) */
+  --fs-h2: 24px;   /* 2026-12-30 用户:「固定一个」→ 电脑固定 24(原来 clamp(22px, 1.9vw, 26px),随窗口浮动、会出 22.8 这种零头;24 是 Claude 取的中间值)。手机还是 20(feed.css) */     /* 2026-12-30 用户:作品标题「字号有点太大了,缩小一点」→ 电脑 32(原来 clamp(24px, 3.06vw, 44px),电脑 44);手机还是 24 */        /* 作品标题:电脑 44,手机 24(用户 12-24 定的;12-26 试过 28,当场改回 24) */
   --fs-d: clamp(44px, 5.56vw, 80px);       /* 首屏标题:电脑 80,手机 44(参考站是 48;这里一圈物件围着,5 个字的身份要留在圈里) */
   --s1: 12px; --s2: 24px; --s3: clamp(32px, 3.33vw, 48px); --s4: clamp(80px, 10vw, 144px);
   --edge: clamp(24px, 2.083vw, 30px);      /* 页边:电脑 30,手机 24 */
@@ -138,7 +138,10 @@ a { color: inherit; text-decoration: none; }
   position: absolute; left: 50%; top: 50%;
   /* 2026-12-26 用户:屏幕窄而高(七八百宽)时这些元素特别小 —— 原来大小只跟宽度走,这种窗口宽度小、首屏却很高,物件就缩在一大片空里。
      现在宽度和高度各算一个,取大的:宽屏上还是跟宽度走(和以前一样),窄而高时跟高度走 */
-  width: clamp(calc(var(--s) * 0.52px), max(calc(var(--s) * 0.074cqw), calc(var(--s) * 0.08cqh)), calc(var(--s) * 1.2px));
+  /* 2026-12-30 用户(窗口约 1000×630 的截图):「这种情况的时候很拥挤」—— 反过来的情况:窗口宽而矮,首屏只有五六百高,物件按宽度算还是一百四十来宽,
+     上下两排挤着中间的标题、底下一排被裁。再加一个随首屏高度的上限(0.24cqh − 0.744px,每份 --s):首屏 560 高时约 0.6、756 高(1440×900)时 1.07 —— 正常大小的窗口不受影响 */
+  /* 同日用户:「hero 区域的还是很大,整体都缩小」→ 物件整体 ×0.85(下面每个系数都乘了 0.85;原来是 0.52 / 0.074 / 0.08 / 0.24 − 0.744 / 1.2),像素标题同步缩(见 .prow 的 --pxh);手机不变 */
+  width: clamp(calc(var(--s) * 0.44px), min(max(calc(var(--s) * 0.063cqw), calc(var(--s) * 0.068cqh)), calc(var(--s) * 0.204cqh - var(--s) * 0.632px)), calc(var(--s) * 1.02px));
   aspect-ratio: var(--ar);
   will-change: transform;
 }
@@ -338,7 +341,7 @@ html { scroll-padding-top: 84px; }
 .role { height: auto; overflow: visible; -webkit-mask-image: none; mask-image: none; transition: width 0.5s var(--ease), height 0.5s var(--ease); }
 .role-word { top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; line-height: 0; padding: 0; }
 .role-word:not(.cur) { pointer-events: none; }
-.role-word .prow { display: flex; align-items: center; justify-content: center; height: calc(var(--pxh) * var(--rk, 1) * 1.42); --pxh: min(0.95em, 8.6vw); }      /* 窄屏封顶 8.6vw(原来 10.4):最宽的一行约占屏宽六成,不贴左右两边的物件(2026-12-26 用户) */
+.role-word .prow { display: flex; align-items: center; justify-content: center; height: calc(var(--pxh) * var(--rk, 1) * 1.42); --pxh: min(0.8em, 8.6vw); }   /* 2026-12-30 用户:首屏整体缩小 → 0.95em → 0.8em(电脑约 76 → 64);窄屏本来就是 8.6vw 封顶,不变 */      /* 窄屏封顶 8.6vw(原来 10.4):最宽的一行约占屏宽六成,不贴左右两边的物件(2026-12-26 用户) */
 .role-word .ch .px {
   --pxh: inherit;
   height: calc(var(--pxh) * var(--rk, 1) * var(--k, 1));

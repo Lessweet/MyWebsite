@@ -174,6 +174,13 @@
    深色下首屏是纯黑 #000(--hero-bg,hero.css),页面是 #131313 —— 首屏成了一块有边的色块,和橙底是一个道理:
    底下那段渐隐就不要了(渐隐是给「首屏和页面同色、没有边」准备的),物件和网点到色块的边为止。浅色模式首屏还是和页面同一个白,渐隐照旧 */
 .v6[data-hero="plain"] .hero.sp { background: var(--hero-bg); }
+/* 2026-12-30 用户(日夜间开关加回来以后):「日夜间的时候,这个顶部都是用夜间深色模式下的背景,就是它永远都是一个黑色的」
+   → 素底的首屏不跟深浅色走,浅色模式下也用深色那一套(纯黑底、白字、深色的玻璃料);橙底那版不受影响 */
+.v6[data-hero="plain"] .hero.sp.sp {
+  --hero-bg: #000000; --ink: #FFFFFF; --ink-2: #A1A1A1; --line: rgba(255, 255, 255, 0.14); --fill: #212121;
+  --pc-on: #F5F5F7; --gl-fill: rgba(255, 255, 255, 0.08); --gl-line: rgba(255, 255, 255, 0.22); --gl-lo: rgba(255, 255, 255, 0.36); --fr-fill: rgba(255, 255, 255, 0.13);
+  color: var(--ink); color-scheme: dark;
+}
 /* ↑ 2026-12-26 用户:「头部也是纯黑背景,但是底部渐变过渡」—— 深色下头图和页面都是纯黑,没有色块的边了,
    所以深色也用回底边那段渐隐(原来这里把深色的渐隐关掉了):物件和网点往下淡进页面 */
 
@@ -207,12 +214,13 @@ html:not([data-fx="on"]) .v6-fx .off { stroke-dashoffset: 0; }
    还留着的:电脑上字标一开始大一点、往下滚缩小(--hp 从 0 到 1:顶栏 72 → 60、字标 24 → 20,HeroSpread.tsx 按滚动距离写)。手机上不放大 */
 /* 2026-12-25 用户:顶栏左边的字标太大了(照参考站放到过 64 高)→ 36 高、顶栏 96;
    同一天又说「还是太大了,不精致」→ 24 高、顶栏 72。旁边的导航字是 16,字标只比它高半个字,收起来以后是 20 —— 大小只差一点,不抢 */
-.v6 { --top-h: 72px; }
+/* 2026-12-30 用户:「顶栏的高度好像特别高,上下的空非常多」→ 72 → 56(手机 60 → 56) */
+.v6 { --top-h: 56px; }
 /* 2026-12-26 用户:「字标 logo 的尺寸还是别变了、导航栏高度也别变矮」→ 不再随滚动缩:顶栏一直 72 高、字标一直 24 高(手机 60 / 20)。
    同一条:「顶栏的背景色太白、太亮」→ 深色下毛玻璃压的是页面自己的黑(#131313),不再是抬亮一档的灰(#212121);浅色不变。
    「左右边距应该和中心区域宽度对齐」→ 所有宽度下,字标左边 = 内容左边,最右的图标 = 内容右边(原来只有窄屏对齐,宽屏贴着屏幕边 30) */
 .v6-top.bar2 { padding-block: calc(8px + (var(--top-h) - 60px) / 2); transition: color 0.25s;
-  padding-inline: max(clamp(24px, calc(16vw - 36px), 240px), calc((100vw - 960px) / 2)); }   /* = feed.css 的 --gut */
+  padding-inline: max(clamp(24px, calc(16vw - 36px), 240px), calc((100vw - 1280px) / 2)); }   /* = feed.css 的 --gut */
 .v6-top.bar2 .v6-mark .wm { height: 24px; }
 .v6-top.bar2.bar2::before { opacity: 1; }
 :root[data-theme="dark"] .v6-top.bar2.bar2::before { background: color-mix(in srgb, var(--bg) 72%, transparent); }
@@ -226,11 +234,14 @@ html:not([data-fx="on"]) .v6-fx .off { stroke-dashoffset: 0; }
 /* 2026-12-26 晚些时候用户又定:「头图 banner 位置就到顶部、被顶栏遮住没关系」—— 头图从页面最顶上开始,顶栏(自己的深色毛玻璃)盖在它上面;
    不再让开顶栏的高度。顶栏的颜色不跟头图走,所以两者还是分得开 */
 .v6-top.bar2 ~ .hero.sp { margin-top: 0; }
+/* 首屏永远是黑的(见上):顶栏还压在首屏上的时候(没有 data-past)也用深色那一套,不然浅色模式下是一条浅灰带横在黑底上;滚过首屏再回到页面的深浅色 */
+.v6[data-hero="plain"] .v6-top.bar2:not([data-past]) { --bg: #000000; --ink: #FFFFFF; --ink-2: #A1A1A1; --line: rgba(255, 255, 255, 0.14); color: var(--ink); }
+
 .v6:not([data-hero="plain"]) .v6-top.bar2:not([data-past]) { --ink: inherit; --ink-2: inherit; color: var(--ink); }
 /* 橙底时顶栏的字原来是白的(hero.css:整条顶栏都压在橙色上)。现在字那一行大半压在页面上,浅色模式下白字就看不见了 → 字色跟页面走 */
 /* (头图铺满以后顶栏整条在橙色上,字回到 hero.css 定的白色;这条「字色跟页面走」不要了) */
 @media (max-width: 720px) {
-  .v6 { --top-h: 60px; }
+  .v6 { --top-h: 56px; }
   .v6-top.bar2 .v6-mark .wm { height: 20px; }
 }
 
@@ -278,7 +289,19 @@ html:not([data-fx="on"]) .v6-fx .off { stroke-dashoffset: 0; }
 .v6:not([data-hero="plain"]) .v6-top.bar2:not([data-past]) nav a { color: color-mix(in srgb, currentColor 0%, rgba(255, 255, 255, 0.72)); }
 .v6:not([data-hero="plain"]) .v6-top.bar2:not([data-past]) nav a:hover { color: #fff; }
 /* 顶栏字标再小一档:20 → 16(2026-12-26 用户:「要不要更小一点」;之前已经从 24 降过一次)。电脑手机一样 */
-.v6-top.bar2.bar2 .v6-mark .wm { height: 16px; }
+/* 2026-12-30 用户:「导航栏左上角这个字标有点小了」→ 16 → 20,电脑手机一样 */
+.v6-top.bar2.bar2 .v6-mark .wm { height: 20px; }
 /* 2026-12-26 用户:首屏的底要和页面不一样、不一定是纯色。试过一层蓝 / 紫 / 青的冷色光晕慢慢漂 → 用户:「不好看啊」,已删。别再做彩色光晕 */
 /* 接着试了「深灰渐变」(中间一块略亮的深灰、四周回到纯黑)→ 用户:「也不好看」,也删了。首屏现在还是纯黑 + 波点 */
 /* 第三种:细颗粒噪点纹理 → 用户:「不好看」,也删了。三种叠在首屏底上的做法(彩色光晕 / 深灰渐变 / 颗粒)都被否,首屏保持纯黑 + 波点 */
+
+.v6[data-hero="plain"] .v6-top.bar2.bar2:not([data-past])::before { background: color-mix(in srgb, #000 38%, transparent); }
+
+/* 2026-12-30 用户(贴了顶栏右边三个按钮:首屏橙 / 素、背景装饰开关、深浅色):「这三个删除吧」→ 三个都不显示(按钮和各自的逻辑还在 HeroSpread.tsx,只是藏了,要恢复删这一行)。
+   深浅色回到跟系统走;之前点过按钮的浏览器里还存着选择(localStorage 的 v6-theme / v6-fx 等),会一直按那个显示 */
+.v6-top .v6-theme { display: none; }
+/* 2026-12-30 再后来用户:「右上角的日夜间切换加回来」→ 三个按钮里只把深浅色那一个放回来(首屏底色、背景开关两个还是不显示) */
+.v6-top .v6-theme:not(.v6-swatch):not(.v6-fx) { display: grid; }
+/* 2026-12-30 用户(手机截图):「右上角的 3 个 tab 的文字是不是太大了?」—— 它们是 16,和正文一样大,在手机窄顶栏里和字标抢。
+   → 手机(≤ 720)上这三个字 16 → 14。整页字号本来只有 16 / 20 / 44 / 80 四档,这是唯一一处 14,是 Claude 为这句话加的例外;电脑上不变 */
+@media (max-width: 720px) { .v6-top.bar2 nav a { font-size: 14px; } }

@@ -30,7 +30,7 @@
 .hero.mk {
   /* 和下面内容(feed.css)同一套左右边:文字贴内容栏的左边,形的右缘贴内容栏的右边 */
   --pad: clamp(24px, calc(16vw - 36px), 240px);
-  --gut: calc((100vw - min(960px, 100vw - 2 * var(--pad))) / 2);
+  --gut: calc((100vw - min(1280px, 100vw - 2 * var(--pad))) / 2);
   --h: max(100svh, 620px);
   --foot: 104px;                       /* 最下面一行(按钮 + 索引),上面一条发丝线 */
   /* 舞台是正方形;站标占它高度的 74%、宽度的 64%。

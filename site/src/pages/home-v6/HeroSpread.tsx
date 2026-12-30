@@ -80,6 +80,13 @@ const PxDefs = () => (
 /* 2026-12-26 用户:「UI / Designer」两行时 UI 只有两个字、放得很大也压不住下面一行 →「要不改成 UI UX?」→ 第一行是 UI UX */
 const ROLES = ['UI UX Designer', 'Motion Designer', 'Writer', 'Vibe Coder'];
 const MAIL = 'chentongrong1@gmail.com';
+function toggleTheme() {
+  const root = document.documentElement;
+  const sys = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  const next = (root.dataset.theme || sys) === 'dark' ? 'light' : 'dark';
+  if (next === sys) { delete root.dataset.theme; try { localStorage.removeItem('v6-theme'); } catch { /* 忽略 */ } }
+  else { root.dataset.theme = next; try { localStorage.setItem('v6-theme', next); } catch { /* 忽略 */ } }
+}
 
 const LAP = 200;   // 整圈转一周的秒数
 /* 电脑上每个位置的远近(1 = 贴着外圈)和沿圈的小错位(占整圈的比例),故意不规则 */
@@ -364,7 +371,12 @@ export default function HeroSpread({ alt }: { alt?: ReactNode } = {}) {
               <path className="off" d="M4.5 20.5l16-16" />
             </svg>
           </button>
-          {/* 深浅色不放开关,跟系统走(2026-12-26 用户:「就是要自动适配,是系统的」) */}
+          {/* 深浅色:12-26 用户说「就是要自动适配,是系统的」拿掉了开关;2026-12-30 用户:「导航栏右边,切换日夜间的功能加回来吧」。
+              没切过还是跟系统;切过就记住(和系统一样时清掉记录,又回到跟系统) */}
+          <button aria-label="切换深色 / 浅色模式" className="v6-theme" onClick={toggleTheme} title="深色 / 浅色" type="button">
+            <svg aria-hidden="true" className="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" /></svg>
+            <svg aria-hidden="true" className="moon" viewBox="0 0 24 24"><path d="M20.4 13.6A8.4 8.4 0 1 1 10.4 3.6a6.6 6.6 0 0 0 10 10z" /></svg>
+          </button>
         </nav>
       </header>
 
@@ -384,9 +396,9 @@ export default function HeroSpread({ alt }: { alt?: ReactNode } = {}) {
 
         <div className="hero-copy">
           <PxDefs />
-          {/* 首屏第一行:「我是同容,一名」→「我是同容」→ 挪到简介开头、这里空着 → 2026-12-26 用户:「都需要加上吧,首屏这第一行『同容 Toren』」(简介开头那句也留着) */}
+          {/* 首屏第一行:「我是同容,一名」→「我是同容」→ 挪到简介开头、这里空着 → 2026-12-26 用户:「都需要加上吧,首屏这第一行『同容 Toren』」(简介开头那句也留着)
+              2026-12-30 用户:「名字是不是放在下面比较好?」→ 试过挪到标题下面,用户看了:「改回放在上面吧」。名字留在标题上面,别再挪 */}
           <p className="hero-who">同容 Toren</p>
-
           <h1 className="hero-title">
             <button
               aria-label={`身份:${ROLES.join('、')}。点击切换`}

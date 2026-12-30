@@ -7,7 +7,7 @@
 /* 底下一条:左边版权行,右边两条小横线(指示 + 点了跳过去)。不跟着滑,左右和内容栏对齐 */
 .foot-bar {
   position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; pointer-events: none;
-  padding: 0 max(clamp(24px, calc(16vw - 36px), 240px), calc((100vw - 960px) / 2)) clamp(24px, 3vw, 40px);
+  padding: 0 max(clamp(24px, calc(16vw - 36px), 240px), calc((100vw - 1280px) / 2)) clamp(24px, 3vw, 40px);
 }
 .foot-copy { margin: 0; font-size: var(--fs-ui, 16px); line-height: 1.5; letter-spacing: -0.01em; color: #A1A1A1; }
 .v6:not([data-hero="plain"]) ~ .foot-pair .foot-copy { color: rgba(255, 255, 255, 0.9); }
@@ -68,7 +68,7 @@
 /* 12-26 用户:「如果是在顶部头图的话,高度没必要这么高吧」—— 不再撑到一屏高,高度就是字标 + 上下留白 */
 .foot-pair.as-hero .foot { --foot-k: 1; padding-block: clamp(40px, 4.5vw, 64px) clamp(64px, 6vw, 88px); }
 .v6:not([data-hero="plain"]) .foot-pair.as-hero .foot { --foot-bg: #FF6C28; --line: rgba(255, 255, 255, 0.3); }
-.foot-mini { padding: clamp(32px, 4vw, 56px) max(clamp(24px, calc(16vw - 36px), 240px), calc((100vw - 960px) / 2)); }
+.foot-mini { padding: clamp(32px, 4vw, 56px) max(clamp(24px, calc(16vw - 36px), 240px), calc((100vw - 1280px) / 2)); }
 
 /* —— 光标和尾巴的材质跟着字走(SkillCursors.tsx 的 look;2026-12-26 用户)——
    两种都是「有厚度的实物」:上面一层是受光的面(和彩色图形同一个 SVG 光照滤镜,小号),底下露出一条更深的同色,是它的侧面(厚度,不是投影) */
@@ -101,11 +101,14 @@
 /* —— 页尾和页面的区分:不用底色,改成上面一条分割线(2026-12-26 用户提的:「要不要改成不是用背景色区分,而是上面加一条分割线」)——
    素底时页尾的底色 = 页面底色,字色、线色也跟页面走(浅色模式下就是白底深字);线和作品之间的分割线同一种、同内容栏等宽。
    橙底时不变:页尾还是整块橙色(和头图呼应)。之前的做法:页尾纯黑 #000,页面 #1A1A1A */
+/* 2026-12-30 用户(日夜间开关加回来以后):「这里的背景色逻辑跟 hero 的背景色逻辑保持一致」—— 首屏素底时永远是黑的(spread.css),
+   页尾也一样:浅色模式下也用深色那一套(纯黑底、白字、白线)。在这一块里把页面的几个颜色量换成深色的,下面几条照旧跟着它们走 */
+.v6[data-hero="plain"] ~ .foot-pair { --bg: #000000; --ink: #FFFFFF; --ink-2: #A1A1A1; --line: rgba(255, 255, 255, 0.14); color-scheme: dark; }
 .v6[data-hero="plain"] ~ .foot-pair { background: var(--bg); }
 .v6[data-hero="plain"] ~ .foot-pair .foot { --foot-bg: var(--bg); --ink: inherit; --ink-2: inherit; --line: inherit; }
 .v6[data-hero="plain"] ~ .foot-pair::before {
   content: ''; position: absolute; top: 0; z-index: 2; pointer-events: none;
-  inset-inline: max(clamp(24px, calc(16vw - 36px), 240px), calc((100vw - 960px) / 2));
+  inset-inline: max(clamp(24px, calc(16vw - 36px), 240px), calc((100vw - 1280px) / 2));
   border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
 }
 .v6[data-hero="plain"] ~ .foot-pair .foot-copy { color: var(--ink-2); }

@@ -97,7 +97,7 @@
 /* —— 2026-12-26 用户:「那些光标和尾巴太小了,然后还是改成之前给你看的参考的彩色配色吧」;「页尾图形的左右内边距也要和页面宽度保持一致」——
    · 配色从 Liquid Glass 改回彩色:每只一个实色(协作光标那种),标签是同色的实底、白字(黄的那只黑字),不再是玻璃
    · 字标左右和中间内容栏对齐(和顶栏同一条式子,= feed.css 的 --gut),不再贴屏幕边 */
-.foot { padding-inline: max(clamp(24px, calc(16vw - 36px), 240px), calc((100vw - 960px) / 2)); }
+.foot { padding-inline: max(clamp(24px, calc(16vw - 36px), 240px), calc((100vw - 1280px) / 2)); }
 .fc { --c: #0D99FF; --ct: #fff; }
 .fc:nth-child(5n + 2) { --c: #9747FF; }
 .fc:nth-child(5n + 3) { --c: #F24E1E; }

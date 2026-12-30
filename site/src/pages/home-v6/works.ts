@@ -27,9 +27,15 @@ const HIDDEN: Work[] = (Object.values(priv)[0]?.HIDDEN_WORKS ?? []).map((w) => (
   gallery: w.gallery?.map((g) => ({ ...g, src: g.src.replace('writing/assets/works/gallery/', 'private/gallery/') })),
 }));
 
+/* 2026-12-29 用户:「V6 继续加几个我的实际作品」。两个新项目的仓库都是私有的,数据和截图先和网易那几条一样只放本机(site/private/new-works.ts),
+   文件不在就是空的;按时间排在最前面 */
+const fresh = import.meta.glob('../../../private/new-works.ts', { eager: true }) as Record<string, { NEW_WORKS?: Work[] }>;
+const NEW: Work[] = Object.values(fresh)[0]?.NEW_WORKS ?? [];
+
 const G = 'writing/assets/works/gallery/';
 
 export const WORKS: Work[] = [
+  ...NEW,
   ...BASE.map((w): Work => ({ ...w, brief: BRIEF[w.title], briefS: BRIEF_S[w.title] })).map((w) => (w.title === 'AI 辅助生成视觉设计'
     /* 原来的第一张(四宫格总览:AI 创意海报 / UI 视觉辅助 / 生成式 UI / Co Design)挪到最后,当作收尾(2026-12-23 用户) */
     ? { ...w, gallery: [2, 1, 3, 0].map((k) => (w.gallery ?? [])[k]).filter(Boolean) }   /* 两张粉色 H5 的(ai-visual-h5-1 / -2)2026-12-26 用户删了,图片文件还在 */   /* 顺序是 2026-12-26 用户排的:两台手机那张第一,四格目录那张第四 */
